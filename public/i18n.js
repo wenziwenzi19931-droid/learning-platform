@@ -107,6 +107,20 @@
     '学习任务':'Learning tasks', '学习时长':'Learning time', '成就徽章':'Achievement badges', '连续打卡':'Check-in streak',
     '暂无推送任务':'No tasks assigned', '累计学习时长':'Total learning time',
     '继续加油，保持节奏！':'Keep up the momentum!', '今天开启第一次打卡':'Check in for the first time today',
+    '欢迎来到学习平台，':'Welcome to Learning Platform, ',
+    '认识学习平台':'Meet the learning platform', '资料学习':'Learning materials', '答题闯关':'Quiz challenge', '成长激励':'Track your growth',
+    '这里是你的入职起点。先熟悉公司、岗位和学习规则，再进入正式学习项目。':'Start your onboarding here. Learn about your organization, role, and learning guidelines before beginning your projects.',
+    '导师会给你推送专属任务。每个学习包像一个关卡，先学资料，再挑战 Boss 或考试。':'Your instructor assigns learning tasks. Study the materials in each package before taking on a challenge or assessment.',
+    '课件、文档、视频、音频都属于资料。系统会记录学习进度，视频看完或文档读完后自动判定。':'Materials include presentations, documents, video, and audio. The platform tracks your progress as you study.',
+    '答对题目会攻击怪兽，答错会被反击。错题会进入错题本，方便你回头重练。':'Correct answers advance the challenge; incorrect answers are saved for you to practice again.',
+    '经验值、等级头衔、徽章、排行榜、连续打卡和结业证书都会记录你的成长。':'Experience, levels, badges, leaderboards, check-ins, and certificates track your progress.',
+    '例如：小橙、星河、北辰':'For example: Sky, River, or Alex',
+    '如：运营专员（关系到能力模型 / 学习地图匹配）':'For example: Operations associate (used to match competencies and learning maps)',
+    '例如：戴眼镜的卡通女生，橙色短发，微笑':'For example: a smiling cartoon person with glasses and short orange hair',
+    '学习内容':'Learning content', '操作体验':'User experience', '其他':'Other',
+    '课程、试题、资料相关的问题或建议':'Questions or suggestions about courses, assessments, or materials',
+    '界面、流程、功能使用上的问题':'Issues with the interface, workflows, or features', '其它任何想反馈的内容':'Anything else you would like to share',
+    '请详细描述你遇到的问题或建议…':'Describe your issue or suggestion…',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
