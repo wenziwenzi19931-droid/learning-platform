@@ -54,6 +54,16 @@ await ev(`api('PUT','/api/users/admin-browser',{account:'admin-browser',jobNo:'a
 await ev("doLogout();document.querySelector('#li-acct').value='student-browser';document.querySelector('#li-pwd').value='temporary-student-browser-password';document.querySelector('#li-btn').click()");
 let studentReady=false;for(let i=0;i<100;i++){if(await ev("me&&me.role==='student'")){studentReady=true;break}await new Promise(r=>setTimeout(r,100))}assert.ok(studentReady,'student login failed');
 assert.equal(await ev("Object.hasOwn(DB.quizzes.find(q=>q.id==='q-browser').questions[0],'answer')"),false);
+await ev("me.onboardingDone=true;me.nickname='Demo';me.department='通用';me.career='Demo';view={name:'map',id:'map-browser'};render();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
+assert.equal(await ev("document.querySelector('[data-i18n-template=project-count]').textContent"),'1 stage · 1 item');
+assert.equal(await ev("document.querySelector('[data-i18n-template=project-stage-meta]').textContent"),'1 assessment');
+assert.equal(await ev("document.querySelector('[data-i18n-template=project-stage-status]').textContent"),'Not started · 0/1');
+assert.ok((await ev("document.querySelector('.lmap-stage-h h3').textContent")).includes('Stage 1 · Stage'));
+await ev("document.querySelector('#app [data-language-switch]').click()");
+assert.equal(await ev("document.querySelector('[data-i18n-template=project-count]').textContent"),'1 个阶段 · 1 个内容');
+assert.equal(await ev("document.querySelector('[data-i18n-template=project-stage-status]').textContent"),'未开始 · 0/1');
+assert.ok((await ev("document.querySelector('.lmap-stage-h h3').textContent")).includes('阶段 1 · Stage'));
+await ev("document.querySelector('#app [data-language-switch]').click()");
 await ev("me.onboardingDone=true;me.nickname='Demo';me.department='通用';me.career='Demo';view={name:'home'};render();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.ok((await ev("document.querySelector('#main').textContent")).includes('My learning projects'));
 await ev("document.querySelector('#side [data-view=myscore]').click();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");

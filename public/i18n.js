@@ -87,6 +87,8 @@
     '请先生成内容':'Generate content first', '先输入图片描述':'Enter an image description first',
     '你好呀～我是AI 助手 🤖':'Hello! I am your AI assistant 🤖',
     '有任何问题直接问我，我帮你解答。':'Ask me a question and I will help you find an answer.',
+    '← 我的项目':'← My projects', '项目总进度':'Overall progress',
+    '本学习项目暂无阶段内容，请联系导师在后台补充。':'This project has no stages yet. Contact your instructor to add content.',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -121,6 +123,18 @@
       }
       else if (d.i18nTemplate === 'attempts-exhausted') next=en ? 'No attempts left ('+used+'/'+max+'). Contact your administrator if you need another attempt.' : '本场考试次数已用完（'+used+'/'+max+'），如需补考请联系管理员。';
       else if (d.i18nTemplate === 'selected-materials') next=en ? n+' selected' : '已选 '+n+' 份';
+      else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
+      else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
+      else if (d.i18nTemplate === 'project-stage-meta') {
+        const mats=Number(d.materials)||0, quizzes=Number(d.quizzes)||0, parts=[];
+        if(mats) parts.push(en ? mats+' '+(mats===1?'material':'materials') : '资料 '+mats);
+        if(quizzes) parts.push(en ? quizzes+' '+(quizzes===1?'assessment':'assessments') : '考试 '+quizzes);
+        next=parts.length ? parts.join(' · ') : (en ? 'No content yet' : '未配置内容');
+      }
+      else if (d.i18nTemplate === 'project-stage-status') {
+        const states=en ? {done:'Completed',started:'In progress',pending:'Not started'} : {done:'已完成',started:'进行中',pending:'未开始'};
+        next=states[d.status]+' · '+used+'/'+(Number(d.total)||0);
+      }
       if (next && el.textContent !== next) el.textContent=next;
     });
     document.querySelectorAll('[data-i18n-code]').forEach(el => { const pair=(window.LP_STATIC_TEXT || {})[el.dataset.i18nCode]; if (!pair) return; const next=pair[language === 'en' ? 1 : 0]; if (el.textContent !== next) el.textContent=next; });
