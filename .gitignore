@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.secret
+*.pem
+*.key
+*.sqlite*
+data.json
+backups/
+uploads/
+*.log

@@ -1,0 +1,25 @@
+{
+  "name": "learning-platform",
+  "version": "1.0.0",
+  "description": "Self-hosted learning platform",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/test-accounts.js",
+    "test:browser": "node scripts/test-browser.js",
+    "test:exam-security": "node scripts/test-exam-security.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "express": "^4.22.3",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdfjs-dist": "6.5.438",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

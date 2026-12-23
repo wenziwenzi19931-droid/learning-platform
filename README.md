@@ -1,2 +1,90 @@
-# learning-platform
-Self-hosted team learning platform with learning paths, assessments and AI tools | 自部署团队学习平台
+# 学习平台 / Learning Platform
+
+![Illustration of the learning journey](docs/images/learning-platform-cover.png)
+
+[中文](#中文) | [English](#english)
+
+> **草稿 / Draft:** 开源整理中，界面翻译和安全审查尚未完成，请勿用于生产。
+> Open-source preparation is in progress. Translation and security review are incomplete. Do not deploy to production.
+
+![Learning materials, learning paths, assessment and growth](docs/images/learning-journey.png)
+
+## 中文
+
+这是一个面向团队培训的自部署学习平台。它包含学习资料、学习项目与地图、考试、学习进度、能力模型、成长记录和管理看板，并提供可选的 AI 和企业系统集成。
+
+**双语进度：**登录页、侧边导航、学习地图、资料库、成绩页及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
+
+### 本地试运行
+
+需要 Node.js 22.13 或以上的 22.x 版本，或 Node.js 24 及以上版本。首次创建空数据库时，必须设置初始管理员账号和至少 12 位的密码。下面的值仅用于本机演示，实际使用时请替换为自己的强密码。
+
+PowerShell：
+
+```powershell
+npm ci
+$env:BOOTSTRAP_ADMIN_ACCOUNT = 'admin'
+$env:BOOTSTRAP_ADMIN_PASSWORD = 'replace-with-a-strong-password'
+npm start
+```
+
+macOS / Linux：
+
+```bash
+npm ci
+export BOOTSTRAP_ADMIN_ACCOUNT='admin'
+export BOOTSTRAP_ADMIN_PASSWORD='replace-with-a-strong-password'
+npm start
+```
+
+浏览器访问 `http://127.0.0.1:3001`，使用设置的管理员账号登录。默认只监听本机；如确需局域网访问，可自行配置 `HOST` 并设置适当的访问控制。初始化只在数据库为空时执行；后续更改环境变量不会修改已有管理员。配置文件、数据库、密钥、上传文件和备份都不应提交到代码仓库。
+
+管理员可手动创建用户并设置至少 12 位的密码。表格批量导入暂时只能更新已有用户，新账号的安全批量开通功能尚未完成。AI 和钉钉登录需要单独配置，尚未完成全面验证；Moka 同步脚本尚未纳入当前候选版。钉钉集成启用后，钉钉客户端中的自动登录会从官方 CDN 加载 SDK。新建试卷时可选择练习卷或正式考试卷，创建后类型不可更改。正式考试卷仅对已分配学员提供题目，答案不随启动数据下发；考试由服务端计分，留空时默认只允许 1 次。请不要将已公开的练习题复用于正式考试。当前计时与多进程部署仍需进一步完善，不适用于高风险考核。
+
+### 开发验证
+
+`npm test` 检查初始化、账号、上传、导入、学习分配和服务端考试计分；`npm run test:browser` 使用本机默认安装位置的 Microsoft Edge 验证角色操作、部分语言切换与考试提交，当前测试脚本为 Windows 环境编写。正式考试的安全回归检查可通过 `npm run test:exam-security` 运行。PDF 上传正文提取和浏览器渲染也包含在这些检查中。上述检查不等同于完整安全测试或全功能验收。
+
+### 许可证
+
+本项目代码采用 MIT 许可证。第三方字体、图标和 PDF.js 的许可与来源请参阅 `THIRD_PARTY_NOTICES.md`。
+
+## English
+
+A self-hosted learning platform for team training. It includes learning materials, projects and maps, assessments, progress tracking, competency models, achievements, and administrative dashboards. AI and enterprise integrations are optional.
+
+**Language coverage:** the login page, side navigation, and a few shared buttons support Chinese and English. Parts of the materials and question-bank pages and some forms are also translated. Most other screens and server messages remain in Chinese; the English interface is not complete.
+
+### Local trial
+
+Node.js 22.13 or later in the 22.x series, or Node.js 24 or later, is required. When creating an empty database, set an initial administrator account and a password of at least 12 characters. The values below are examples; use your own strong password.
+
+PowerShell:
+
+```powershell
+npm ci
+$env:BOOTSTRAP_ADMIN_ACCOUNT = 'admin'
+$env:BOOTSTRAP_ADMIN_PASSWORD = 'replace-with-a-strong-password'
+npm start
+```
+
+macOS / Linux:
+
+```bash
+npm ci
+export BOOTSTRAP_ADMIN_ACCOUNT='admin'
+export BOOTSTRAP_ADMIN_PASSWORD='replace-with-a-strong-password'
+npm start
+```
+
+Open `http://127.0.0.1:3001` and sign in using the account you configured. The server listens on localhost by default; configure `HOST` and appropriate access controls if network access is required. Initialization runs only when the database is empty; changing the variables later does not update an existing account. Never commit configuration, databases, secrets, uploads, or backups.
+
+Administrators can create users manually with passwords of at least 12 characters. Spreadsheet import currently updates existing users only; secure bulk activation of new accounts is not yet implemented. AI and DingTalk login require additional configuration and have not been comprehensively verified. Moka synchronization scripts are not included in this preparation copy. When DingTalk integration is enabled, automatic login in DingTalk loads the SDK from its official CDN. New quizzes can be created for practice or formal exams; their type cannot be changed later. Formal exam questions are available only to assigned learners without answer keys. Scores are calculated on the server, and the default attempt limit is one. Do not reuse previously exposed practice questions in an exam. Timing and multi-process behavior still need work; do not use this for high-stakes assessment.
+
+### Development checks
+
+`npm test` checks initialization, accounts, uploads, spreadsheet import, learning assignments, and server-side exam scoring. `npm run test:browser` uses Microsoft Edge at its default local Windows installation path to check roles, some language switching, and exam submission. Run `npm run test:exam-security` for the formal-exam regression checks. The checks include PDF upload, text extraction, and browser rendering. They are not a full security audit or end-to-end acceptance test.
+
+### License
+
+Project code is licensed under the MIT License. See `THIRD_PARTY_NOTICES.md` for the licenses and sources of third-party fonts, icons, and PDF.js.

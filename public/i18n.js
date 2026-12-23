@@ -1,0 +1,132 @@
+(function () {
+  'use strict';
+  const messages = {
+    zh: { welcome: '欢迎来到学习平台', subtitle: '开启您的学习之旅', accountLogin: '工号登录', accountPlaceholder: '请输入工号', password: '密码', remember: '记住我', forgot: '忘记密码?', signIn: '立即登录', otherLogin: '其他登录方式', brand: '学习平台', logout: '退出' },
+    en: { welcome: 'Welcome to Learning Platform', subtitle: 'Start your learning journey', accountLogin: 'Account sign in', accountPlaceholder: 'Enter your account', password: 'Password', remember: 'Remember me', forgot: 'Forgot password?', signIn: 'Sign in', otherLogin: 'Other sign-in options', brand: 'Learning Platform', logout: 'Sign out' }
+  };
+  const phrases = {
+    '学习资料':'Learning materials', '管理课件、文件、工具，按板块与分级归类；勾选可设为首页精品课程。':'Manage learning materials, files, and tools. Organize them by category and feature selected items on the home page.',
+    '+ 新增资料':'+ Add material', '搜索资料名称 / 说明 / 板块':'Search materials, descriptions, or categories',
+    '考试题库':'Question bank', '从「新建试卷」进入后，可手动录入或上传 Excel 自动转换成线上试卷。':'Create an assessment manually or import questions from an Excel spreadsheet.',
+    '+ 新建试卷':'+ New assessment', '搜索试卷名称 / 板块 / 题目':'Search assessments, categories, or questions',
+    '徽章成就':'Achievements', '学习排行榜':'Leaderboard', '按经验值自动排行':'Ranked by experience points', '我的学习项目':'My learning projects',
+    '只展示导师推送给你的任务':'Showing projects assigned to you', '还没有导师推送的学习项目':'No learning projects have been assigned yet',
+    '标题':'Title', '类型':'Type', '板块':'Category', '简介':'Description', '展示与发布':'Display and publishing',
+    '文字内容（AI 可读取）':'Text content (available to AI)', '上传文件（文档 / PDF / 图片 / 视频 / 音频）':'Upload file (documents, PDF, images, video, or audio)',
+    '完成本资料可获经验积分（留空＝默认 30）':'Experience for completing this material (default: 30)',
+    '分级（星越多＝越重要 / 质量越高）':'Rating (more stars indicate higher importance or quality)',
+    '考试次数上限（练习卷不限制；考试卷留空默认 1 次）':'Attempt limit (practice is unlimited; formal exams default to one attempt)',
+    '试卷标题':'Assessment title', '通过分数（默认 90，满分 100）':'Passing score (default 90 out of 100)',
+    '考试次数上限（0 或留空 = 不限）':'Attempt limit (0 or blank means unlimited)',
+    '完成考试可获经验积分（留空＝默认 50，按得分比例折算）':'Experience for the assessment (default 50; scaled by score)',
+    '姓名':'Name', '工号':'Employee ID', '密码':'Password', '中心':'Division', '部门':'Department', '岗位':'Position', '职级':'Job level',
+    '当前密码':'Current password', '新密码':'New password', '确认新密码':'Confirm new password',
+    '保存':'Save', '取消':'Cancel', '关闭':'Close', '删除':'Delete', '编辑':'Edit', '搜索':'Search',
+    '全部':'All', '新增资料':'Add material', '编辑资料':'Edit material', '新建试卷':'New assessment', '编辑试卷':'Edit assessment',
+    '没有匹配的学习资料':'No matching learning materials', '还没有资料，点右上角「新增资料」':'No materials yet. Select Add material to get started.',
+    '没有匹配的试卷':'No matching assessments', '还没有试卷':'No assessments yet',
+    '上传文件后自动带入，可修改':'Automatically filled from the uploaded filename; editable', '一句话简介（选填）':'Short description (optional)',
+    '上传文档后会自动填入正文，也可手动补充':'Extracted from the uploaded document; you can also edit it manually',
+    '试卷封面图（16:9，可选；不传则用浅色底 + 标题前两字）':'Assessment cover (16:9, optional)',
+    '达到该分数即判定为通过，如：90':'Minimum passing score, e.g. 90', '正式考试每人最多可考几次，如：2':'Maximum formal exam attempts, e.g. 2',
+    '默认部门':'Default department', '默认分类':'Default category', '默认产品/场景':'Default product / scenario', '部门题库':'Department question bank',
+    '客户问题（AI 会以此扮演客户提问）':'Customer question (used by AI for role-play)',
+    '参考答案 / 标准话术':'Reference answer / standard response', '训练归属部门':'Training department',
+    '训练包名称':'Training package name', '区分售前/售后':'Pre-sales / after-sales', '归属品类 / 场景':'Product category / scenario',
+    '参考话术 / 标杆答案':'Suggested response / example answer', '回复要点（每行一个，AI 据此打分）':'Response criteria (one per line, used by AI)',
+    '标杆聊天截图（可多张，学员端翻页查看）':'Example chat screenshots (multiple images supported)',
+    '客户ID（可选，便于回到千牛找该客户）':'Customer ID (optional)', '千牛会话链接（可选，填了则学员端可一键跳转）':'Qianniu conversation link (optional)',
+    '项目名称':'Project name', '能力项名称':'Competency name', '所属板块':'Category', '要素详述':'Competency details',
+    '名称':'Name', '勋章名称':'Badge name', 'Emoji 图标（未上传图标时显示）':'Emoji icon (used when no image is uploaded)',
+    '上传勋章图标（可选，优先于 Emoji 显示）':'Upload badge icon (optional; replaces emoji)', '勋章说明':'Badge description', '达成可获经验积分':'Experience awarded',
+    '归属二级管理员':'Assigned administrator', '所属题库':'Question bank', '题型':'Question type', '解析（可选，答错时展示）':'Explanation (optional; shown for incorrect answers)',
+    '答题时间（秒，超时算答错）':'Time per question in seconds (timeout counts as incorrect)', '导入到题库':'Import to question bank', '每题答题时间（秒）':'Time per question (seconds)',
+    '账号（可选）':'Account (optional)', '手机号':'Mobile number', '昵称':'Nickname', '花名':'Display name',
+    '直属上级':'Supervisor', '管理员级别':'Administrator level', '员工编号':'Employee ID',
+    '学员姓名':'Learner name', '管理员姓名':'Administrator name', '选择学员':'Select learners',
+    '学习项目名称':'Learning project name', '项目说明':'Project description', '项目封面图（展示在学员「学习项目」卡片上）':'Project cover (shown on learners’ project cards)',
+    '发布':'Publish', '创建人':'Created by', '开始日期':'Start date', '结束日期':'End date', '截止日期':'Due date',
+    '任务名称':'Task name', '学习目标':'Learning objectives', '通过标准':'Passing criteria', '阶段名称':'Stage name', '阶段说明':'Stage description',
+    '题目类型':'Question type', '题干':'Question', '参考答案 / 标准回复':'Reference answer / standard reply',
+    '判定关键点（每行一个，AI 据此打分）':'Scoring criteria (one per line, used by AI)', '你的回复':'Your answer',
+    '解答正文（将作为 AI 的新知识）':'Answer text (used as new AI knowledge)',
+    '产品':'Product', '分类':'Category', '平台':'Platform', '商品名称（可选）':'Product name (optional)',
+    '商品链接或商品 ID':'Product URL or ID', '默认平台':'Default platform', '默认商品名称（可选）':'Default product name (optional)',
+    '资料标题':'Material title', '资料板块':'Material category', '资料分类':'Material subcategory', '分级':'Rating',
+    '新增资料':'Add material', '编辑资料':'Edit material', '新建试卷':'New assessment', '编辑试卷':'Edit assessment',
+    '新增学员':'Add learner', '编辑学员':'Edit learner', '新增管理员':'Add administrator', '编辑管理员':'Edit administrator',
+    '修改密码':'Change password', '首次登录请修改密码':'Change your password on first login',
+    '一级管理员':'Primary administrator', '二级管理员':'Administrator', '三级管理员':'Level 3 administrator', '四级管理员':'Level 4 administrator', '学员':'Learner',
+    '↩ 返回管理端':'↩ Back to administration', '切换学员页面':'Switch to learner view',
+    '问我任何问题':'Ask a question', '问我任何问题…':'Ask a question…', '收起':'Close',
+    '登录已过期，请重新登录':'Your session has expired. Please sign in again.', '工号或密码错误':'Incorrect account or password', '未登录或账号已失效':'Your session has expired. Please sign in again.',
+    '创建用户时必须设置密码':'A password is required for a new user', '密码至少 12 位':'Password must be at least 12 characters',
+    '新密码至少 12 位':'New password must be at least 12 characters', '原密码不正确':'Current password is incorrect',
+    '已保存':'Saved', '已删除':'Deleted', '上传失败':'Upload failed', '登录失败':'Sign-in failed', '登录中…':'Signing in…',
+    '正式考试 · ':'Formal exam · ', '返回学习包':'Back to learning package', '返回':'Back',
+    '提交正式考试':'Submit exam', '提交批阅':'Submit answers', '考试提交中…':'Submitting exam…', '批阅中…':'Grading…',
+    '请输入你的答案…':'Enter your answer…', '考试时间到，系统自动交卷':'Time is up. Submitting your exam.',
+    '考试提交失败，请重试':'Could not submit the exam. Please try again.',
+    '回答正确。':'Correct.', '回答有误。':'Incorrect.', '全部选对。':'All selections are correct.', '部分选对。':'Partially correct.', '问答题已批阅。':'Written answer graded.',
+    '服务端批阅（问答题可能使用模拟评分）':'Graded on the server (written answers may use simulated grading)',
+    '优秀！你已熟练掌握本卷知识点，继续保持 👏':'Excellent! You have a strong grasp of this assessment. Keep it up 👏',
+    '合格。整体不错，针对扣分题再巩固一下即可。':'Passed. Review the questions where you lost points.',
+    '需加强。建议重新学习本学习包课件后再做一遍。':'More practice is needed. Review the materials and try again.',
+    '✓ 通过':'✓ Passed', '✗ 未通过':'✗ Not passed',
+    '至少 12 位':'At least 12 characters', '请输入当前密码':'Enter your current password', '再次输入新密码':'Re-enter your new password',
+    '仅用于正式考试（创建后不可更改；请勿复用已公开的练习题）':'Formal exam only (cannot be changed after creation; do not reuse exposed practice questions)',
+    '拖拽文件到这里上传':'Drag a file here to upload', '发布到课程面板（学员端可见）':'Publish to the learner course catalog',
+    '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
+  };
+  window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
+  window.lpTranslate = function (s) { return language === 'en' ? phrases[s] || s : s; };
+  const navigation = {
+    '学习中心':'Learning center', '管理后台':'Administration', '知识库':'Knowledge base', '教学设计':'Learning design', '平台运营':'Operations',
+    '数据看板':'Dashboard', '考核中心':'Assessments', '学习资料':'Materials', '考试题库':'Question bank', '文化爬塔':'Culture challenge',
+    '能力模型':'Competency model', '布置学习项目':'Assign learning projects', '学习地图设计':'Learning map design', '匹配能力模型':'Assign competencies',
+    '学员管理':'Learners', '管理员与权限':'Administrators & permissions', '组织架构':'Organization', '成长成就':'Achievements',
+    '问题反馈':'Feedback', '操作日志':'Activity log', '公司介绍':'About the organization', '成长首页':'Home',
+    '学习项目':'Learning projects', '学习地图':'Learning maps', 'AI 助手':'AI assistant', '关于公司':'About the organization'
+  };
+  window.lpTranslateNavigation = function (value) { return language === 'en' && navigation[value] ? navigation[value] : value; };
+  let language = localStorage.getItem('learning-platform-language') === 'en' ? 'en' : 'zh';
+  function renderLanguage() {
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(el => { const next = messages[language][el.dataset.i18n]; if (next && el.textContent !== next) el.textContent = next; });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const next = messages[language][el.dataset.i18nPlaceholder]; if (next && el.placeholder !== next) el.placeholder = next; });
+    document.querySelectorAll('[data-i18n-template]').forEach(el => {
+      const d=el.dataset, en=language === 'en'; let next='';
+      const n=Number(d.n)||0, points=Number(d.points)||0, max=Number(d.max)||0, used=Number(d.used)||0, minutes=Number(d.minutes)||0;
+      if (d.i18nTemplate === 'question-number') next=en ? 'Question '+n : '第'+n+'题';
+      else if (d.i18nTemplate === 'question-meta') {
+        const types=en ? {single:'Single choice',multi:'Multiple choice',judge:'True / false',essay:'Written answer'} : {single:'单选',multi:'多选',judge:'判断',essay:'问答'};
+        next=en ? '['+(types[d.type] || d.type)+' · '+points+' points]' : '['+(types[d.type] || d.type)+' · '+points+'分]';
+      } else if (d.i18nTemplate === 'quiz-summary') {
+        next=en ? n+' questions · '+points+' points · '+(d.exam==='1' ? 'Time limit: '+minutes+' minutes; leaving the page is recorded'+(max>0?' · Attempt '+used+' of '+max:'') : 'Submit your answers when finished') : '共 '+n+' 题 · 满分 '+points+' 分 · '+(d.exam==='1' ? '限时 '+minutes+' 分钟，切出页面会记录'+(max>0?' · 本场限考 '+max+' 次，这是第 '+used+' 次':'') : '答完点底部「提交批阅」');
+      } else if (d.i18nTemplate === 'remaining-attempts') next=en ? 'Time remaining'+(max>0?' · '+(max-used)+' attempts left':'') : '考试倒计时'+(max>0?' · 剩余 '+(max-used)+' 次':'');
+      else if (d.i18nTemplate === 'pass-line') next=en ? 'Passing score: '+points : '通过线 '+points+' 分';
+      else if (d.i18nTemplate === 'grading-source') {
+        next=d.ai==='1' ? (en ? 'Graded by '+(d.provider || 'AI') : '由 '+(d.provider || '大模型')+' 自动批阅') : (d.exam==='1' ? (en ? 'Graded on the server (written answers may use simulated grading)' : '服务端批阅（问答题可能使用模拟评分）') : (en ? 'Simulated grading. Configure an AI provider for AI grading.' : '本地模拟批阅，配置任一大模型 key 后可真实 AI 批阅'));
+      }
+      else if (d.i18nTemplate === 'attempts-exhausted') next=en ? 'No attempts left ('+used+'/'+max+'). Contact your administrator if you need another attempt.' : '本场考试次数已用完（'+used+'/'+max+'），如需补考请联系管理员。';
+      if (next && el.textContent !== next) el.textContent=next;
+    });
+    document.querySelectorAll('[data-i18n-code]').forEach(el => { const pair=(window.LP_STATIC_TEXT || {})[el.dataset.i18nCode]; if (!pair) return; const next=pair[language === 'en' ? 1 : 0]; if (el.textContent !== next) el.textContent=next; });
+    document.querySelectorAll('[data-i18n-phrase]').forEach(el => { const source=el.dataset.i18nPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.textContent !== next) el.textContent=next; });
+    document.querySelectorAll('[data-i18n-title-phrase]').forEach(el => { const source=el.dataset.i18nTitlePhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.title !== next) el.title=next; });
+    document.querySelectorAll('[data-i18n-placeholder-phrase]').forEach(el => { const source=el.dataset.i18nPlaceholderPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.placeholder !== next) el.placeholder=next; });
+  }
+  document.querySelectorAll('[data-language-switch]').forEach(el => el.addEventListener('click', () => {
+    language = language === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('learning-platform-language', language);
+    renderLanguage();
+    window.dispatchEvent(new Event('learning-language-change'));
+  }));
+  let scheduled = false;
+  new MutationObserver(function () {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; renderLanguage(); });
+  }).observe(document.body, {childList:true, subtree:true});
+  renderLanguage();
+})();
