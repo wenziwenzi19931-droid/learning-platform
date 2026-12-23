@@ -89,6 +89,21 @@
     '有任何问题直接问我，我帮你解答。':'Ask me a question and I will help you find an answer.',
     '← 我的项目':'← My projects', '项目总进度':'Overall progress',
     '本学习项目暂无阶段内容，请联系导师在后台补充。':'This project has no stages yet. Contact your instructor to add content.',
+    '学习项目':'Learning projects', '由你的导师为你定制的阶段式成长任务，完成后会记入你的学习进度和成绩记录。':'A staged learning plan assigned by your instructor. Your progress and results are recorded as you complete it.',
+    '搜索项目名称 / 说明':'Search project names or descriptions', '全部状态':'All statuses',
+    '进行中':'In progress', '已完成':'Completed', '暂无符合条件的学习项目':'No learning projects match your filters',
+    '两次新密码不一致':'The new passwords do not match', '密码已修改':'Password changed',
+    '角色创建成功，欢迎正式进入学习平台':'Your learning profile is ready. Welcome!',
+    '先输入一个花名':'Enter a display name first', '请填写岗位':'Enter your position',
+    '笔记已保存':'Notes saved', '请先写下学习笔记，再标记完成':'Write a learning note before marking this complete',
+    '已收藏':'Added to favorites', '已取消收藏':'Removed from favorites',
+    '已点赞':'Liked', '已取消点赞':'Like removed', '保存失败':'Could not save',
+    '请先作答':'Enter an answer first', '请至少选一个':'Select at least one option',
+    '答对了，已标记掌握':'Correct. Marked as mastered', '还不对，再看看解析':'Not quite. Review the explanation',
+    '已标记掌握':'Marked as mastered', '今日打卡成功':'Checked in today',
+    '先完成上一阶段':'Complete the previous stage first', '先完成本关所有资料':'Complete all materials in this stage first',
+    '作业上传中…':'Uploading assignment…', '作业已提交':'Assignment submitted',
+    '反馈已发送，感谢你的建议！':'Feedback sent. Thank you for your suggestion!', '请填写反馈内容':'Enter your feedback',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -123,6 +138,9 @@
       }
       else if (d.i18nTemplate === 'attempts-exhausted') next=en ? 'No attempts left ('+used+'/'+max+'). Contact your administrator if you need another attempt.' : '本场考试次数已用完（'+used+'/'+max+'），如需补考请联系管理员。';
       else if (d.i18nTemplate === 'selected-materials') next=en ? n+' selected' : '已选 '+n+' 份';
+      else if (d.i18nTemplate === 'project-list-count') next=en ? n+' '+(n===1?'project':'projects') : '共 '+n+' 个项目';
+      else if (d.i18nTemplate === 'project-card-stages') next=en ? n+' '+(n===1?'stage':'stages') : n+' 阶段';
+      else if (d.i18nTemplate === 'project-card-progress') next=en ? 'Progress '+points+'%' : '进度 '+points+'%';
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {

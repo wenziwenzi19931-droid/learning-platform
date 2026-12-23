@@ -2535,7 +2535,7 @@ function showChangePassword(){
   '<div style="font-size:12px;color:var(--muted);line-height:1.7" data-i18n-code=lp409>为保护学习数据安全，默认密码账号首次登录需要修改密码。</div>',
   function(){
    var oldPwd=$("#old-pwd").value,newPwd=$("#new-pwd").value,newPwd2=$("#new-pwd2").value;
-   if(newPwd.length<6){toast("新密码至少 12 位");return}
+   if(newPwd.length<12){toast("新密码至少 12 位");return}
    if(newPwd!==newPwd2){toast("两次新密码不一致");return}
    api("POST","/api/change-password",{oldPwd:oldPwd,newPwd:newPwd}).then(function(r){me=r.user;closeModal();toast("密码已修改")}).catch(function(e){toast(e.message||"修改失败")})
   });
@@ -5986,13 +5986,9 @@ function stuMaps(m){
   var prog=mapProgress(mp),statusOk=st.status==="all"||(st.status==="doing"&&prog<100)||(st.status==="done"&&prog>=100);
   return hit&&statusOk;
  });
- if(rawMaps.length&&!maps.length&&(st.status!=="all"||String(st.q||"").trim())){
-  st.status="all";st.q="";
-  maps=rawMaps.slice();
- }
- m.innerHTML='<div class="page-h"><h2>\u5b66\u4e60\u9879\u76ee</h2><p>\u7531\u4f60\u7684\u5bfc\u5e08\u4e3a\u4f60\u5b9a\u5236\u7684\u9636\u6bb5\u5f0f\u6210\u957f\u4efb\u52a1\uff0c\u5b8c\u6210\u540e\u4f1a\u8bb0\u5165\u4f60\u7684\u5b66\u4e60\u8fdb\u5ea6\u548c\u6210\u7ee9\u8bb0\u5f55\u3002</p></div>'+
-  '<div class="toolbar" style="align-items:center;gap:10px;margin-bottom:14px"><input id="stuTaskSearch" value="'+eA(st.q||"")+'" placeholder="\u641c\u7d22\u9879\u76ee\u540d\u79f0 / \u8bf4\u660e" style="max-width:360px"><select id="stuTaskStatus" style="max-width:150px"><option value="all">\u5168\u90e8\u72b6\u6001</option><option value="doing">\u8fdb\u884c\u4e2d</option><option value="done">\u5df2\u5b8c\u6210</option></select><span class="tag">\u5171 '+rawMaps.length+' \u4e2a\u9879\u76ee</span></div>'+
-  (maps.length?('<div class="lmap-wide-grid">'+maps.map(function(mp){return taskCourseCardHtml(mp,'data-map="'+eA(mp.id)+'"')}).join("")+'</div>'):'<div class="empty">\u6682\u65e0\u7b26\u5408\u6761\u4ef6\u7684\u5b66\u4e60\u9879\u76ee</div>');
+ m.innerHTML='<div class="page-h"><h2 data-i18n-phrase="学习项目">学习项目</h2><p data-i18n-phrase="由你的导师为你定制的阶段式成长任务，完成后会记入你的学习进度和成绩记录。">由你的导师为你定制的阶段式成长任务，完成后会记入你的学习进度和成绩记录。</p></div>'+
+  '<div class="toolbar" style="align-items:center;gap:10px;margin-bottom:14px"><input id="stuTaskSearch" value="'+eA(st.q||"")+'" data-i18n-placeholder-phrase="搜索项目名称 / 说明" placeholder="搜索项目名称 / 说明" style="max-width:360px"><select id="stuTaskStatus" style="max-width:150px"><option value="all" data-i18n-phrase="全部状态">全部状态</option><option value="doing" data-i18n-phrase="进行中">进行中</option><option value="done" data-i18n-phrase="已完成">已完成</option></select><span class="tag" data-i18n-template="project-list-count" data-n="'+rawMaps.length+'">共 '+rawMaps.length+' 个项目</span></div>'+
+  (maps.length?('<div class="lmap-wide-grid">'+maps.map(function(mp){return taskCourseCardHtml(mp,'data-map="'+eA(mp.id)+'"')}).join("")+'</div>'):'<div class="empty" data-i18n-phrase="暂无符合条件的学习项目">暂无符合条件的学习项目</div>');
  $("#stuTaskStatus").value=st.status||"all";
  $("#stuTaskSearch").addEventListener("input",function(){st.q=this.value;stuMaps(m);var inp=$("#stuTaskSearch");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}});
  $("#stuTaskStatus").addEventListener("change",function(){st.status=this.value;stuMaps(m)});
@@ -6350,16 +6346,16 @@ function courseStripCard(x){
 function unitCoverHtml(o){
  var cover=o.cover?'<img src="'+eA(o.cover)+'" alt="">':'';
  var no=cover?'':' no-image',mark=String(o.title||o.type||"学习").replace(/\s/g,"").slice(0,2)||"学";
- return '<div class="course-cover'+no+'">'+cover+(cover?'':'<span class="course-watermark">'+eH(mark)+'</span>')+'<span class="course-board">'+eH(o.type||"学习")+'</span><span class="course-play">▶</span></div>';
+ return '<div class="course-cover'+no+'">'+cover+(cover?'':'<span class="course-watermark">'+eH(mark)+'</span>')+'<span class="course-board"'+(o.translateType?' data-i18n-phrase="'+eA(o.type)+'"':'')+'>'+eH(o.type||"学习")+'</span><span class="course-play">▶</span></div>';
 }
 function taskCourseCardHtml(mp,attrs){
  var prog=mapProgress(mp),stageCount=taskStages(mp).length,resCount=taskResourceCount(mp),learners=mokaTaskTargetCount(mp);
- var title=mp.title||mp.name||"学习项目",desc=mp.desc||((stageCount||0)+" 阶段 · "+(resCount||0)+" 个内容");
+ var title=mp.title||mp.name||"学习项目";
  var cc=bcol(mp.department||mp.board||"通用");
  return '<div class="course-card lmap-wide-card" '+(attrs||('data-map="'+eA(mp.id)+'"'))+' style="--c1:'+cc[0]+';--c2:'+cc[1]+'">'+
-  unitCoverHtml({cover:mp.cover,title:title,type:"学习项目"})+
-  '<div class="course-meta"><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px"><span class="subtag" style="margin-left:0">'+stageCount+' 阶段</span><span class="subtag" style="margin-left:0">进度 '+prog+'%</span></div>'+
-  '<div class="course-tt">'+eH(title)+'</div><div class="course-dd">'+eH(desc)+'</div>'+
+  unitCoverHtml({cover:mp.cover,title:title,type:"学习项目",translateType:true})+
+  '<div class="course-meta"><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px"><span class="subtag" style="margin-left:0" data-i18n-template="project-card-stages" data-n="'+stageCount+'">'+stageCount+' 阶段</span><span class="subtag" style="margin-left:0" data-i18n-template="project-card-progress" data-points="'+prog+'">进度 '+prog+'%</span></div>'+
+  '<div class="course-tt">'+eH(title)+'</div>'+(mp.desc?'<div class="course-dd">'+eH(mp.desc)+'</div>':'<div class="course-dd" data-i18n-template="project-count" data-n="'+stageCount+'" data-total="'+resCount+'">'+stageCount+' 个阶段 · '+resCount+' 个内容</div>')+
   '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="progress-bar" style="max-width:none;flex:1"><i style="width:'+prog+'%"></i></div><b style="font-size:12px;color:var(--brand)">'+prog+'%</b></div>'+
   unitEngageStatsHtml(mp,learners)+'</div></div>';
 }
