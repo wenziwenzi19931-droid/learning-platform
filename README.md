@@ -1,19 +1,31 @@
 # 学习平台 / Learning Platform
 
-![Illustration of the learning journey](docs/images/learning-platform-cover.png)
+![An illustrated learning journey](docs/images/learning-platform-cover.png)
 
 [中文](#中文) | [English](#english)
 
-> **草稿 / Draft:** 开源整理中，界面翻译和安全审查尚未完成，请勿用于生产。
-> Open-source preparation is in progress. Translation and security review are incomplete. Do not deploy to production.
+> **预览版 / Preview:** 此版本适合本地体验和开发，英文翻译及安全审查仍在进行，请勿用于生产或高风险考核。
+> This preview is for local evaluation and development. Translation and security review are incomplete; do not use it in production or for high-stakes assessments.
 
-![Learning materials, learning paths, assessment and growth](docs/images/learning-journey.png)
+| 资料库 / Materials library | 学习项目 / Learning project |
+| --- | --- |
+| ![管理端资料库的示例截图 / Materials library with sample content](docs/images/materials-demo.jpg) | ![学员学习项目的示例截图 / A learner's sample project](docs/images/learning-project-demo.jpg) |
+
+截图来自隔离的演示环境，所有人物、课程和数据均为示例。<br>
+Screenshots use synthetic people, courses, and data from an isolated demonstration environment.
 
 ## 中文
 
 这是一个面向团队培训的自部署学习平台。它包含学习资料、学习项目与地图、考试、学习进度、能力模型、成长记录和管理看板，并提供可选的 AI 和企业系统集成。
 
-**双语进度：**登录页、侧边导航、学习地图、资料库、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
+### 功能一览
+
+- **学习内容：**管理文字、文件及其他资料，组织学习项目和阶段，向学员分配内容。
+- **练习与考核：**创建练习卷或正式考试卷，查看进度和成绩。
+- **成长与管理：**展示经验、徽章、能力模型和管理看板，并支持不同角色。
+- **可选集成：**AI 问答和资料生成、钉钉登录等功能需要自行配置，详见下方限制。
+
+**语言支持：**登录页、侧边导航、学习地图、资料库、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
 
 ### 本地试运行
 
@@ -41,9 +53,16 @@ npm start
 
 管理员可手动创建用户并设置至少 12 位的密码。表格批量导入暂时只能更新已有用户，新账号的安全批量开通功能尚未完成。AI 和钉钉登录需要单独配置，尚未完成全面验证；Moka 同步脚本尚未纳入当前候选版。钉钉集成启用后，钉钉客户端中的自动登录会从官方 CDN 加载 SDK。新建试卷时可选择练习卷或正式考试卷，创建后类型不可更改。正式考试卷仅对已分配学员提供题目，答案不随启动数据下发；考试由服务端计分，留空时默认只允许 1 次。请不要将已公开的练习题复用于正式考试。当前计时与多进程部署仍需进一步完善，不适用于高风险考核。
 
+### 项目结构与后续工作
+
+- `public/`：浏览器界面及本地字体、图标和 PDF 阅读组件。
+- `server.js`、`store.js`：应用接口和数据存储；新数据库优先使用 Node.js 内置 SQLite。
+- `scripts/`：账号、考试和浏览器回归检查；`docs/images/`：项目配图和演示截图。
+- 下一步重点：补齐英文动态文案和服务端提示、验证可选集成，并继续完善考试计时、多进程行为与安全审查。
+
 ### 开发验证
 
-`npm test` 检查初始化、账号、上传、导入、学习分配和服务端考试计分；`npm run test:browser` 使用本机默认安装位置的 Microsoft Edge 验证角色操作、部分语言切换与考试提交，当前测试脚本为 Windows 环境编写。正式考试的安全回归检查可通过 `npm run test:exam-security` 运行。PDF 上传正文提取和浏览器渲染也包含在这些检查中。上述检查不等同于完整安全测试或全功能验收。
+`npm test` 检查初始化、账号、上传、导入、学习分配和服务端考试计分；`npm run test:browser` 使用本机默认安装位置的 Microsoft Edge 验证角色操作、部分语言切换与考试提交，当前测试脚本为 Windows 环境编写。正式考试的安全回归检查可通过 `npm run test:exam-security` 运行。PDF 上传正文提取和浏览器渲染也包含在这些检查中。GitHub Actions 分别在 Linux 和 Windows 上运行这些检查；它们不等同于完整安全测试或全功能验收。
 
 ### 许可证
 
@@ -52,6 +71,13 @@ npm start
 ## English
 
 A self-hosted learning platform for team training. It includes learning materials, projects and maps, assessments, progress tracking, competency models, achievements, and administrative dashboards. AI and enterprise integrations are optional.
+
+### Features
+
+- **Learning content:** manage text, files and other materials; organize projects into stages and assign them to learners.
+- **Practice and assessment:** create practice quizzes or formal exams, and review progress and scores.
+- **Growth and administration:** show experience, badges, competency models and dashboards for different roles.
+- **Optional integrations:** AI questions and content generation, DingTalk sign-in and related services require separate configuration; see the limitations below.
 
 **Language coverage:** the login page, side navigation, learning maps, materials, achievements, some AI assistant controls, and common forms offer partial Chinese and English switching. Assessment question numbers, types, and statuses can also be switched. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
 
@@ -81,9 +107,16 @@ Open `http://127.0.0.1:3001` and sign in using the account you configured. The s
 
 Administrators can create users manually with passwords of at least 12 characters. Spreadsheet import currently updates existing users only; secure bulk activation of new accounts is not yet implemented. AI and DingTalk login require additional configuration and have not been comprehensively verified. Moka synchronization scripts are not included in this preparation copy. When DingTalk integration is enabled, automatic login in DingTalk loads the SDK from its official CDN. New quizzes can be created for practice or formal exams; their type cannot be changed later. Formal exam questions are available only to assigned learners without answer keys. Scores are calculated on the server, and the default attempt limit is one. Do not reuse previously exposed practice questions in an exam. Timing and multi-process behavior still need work; do not use this for high-stakes assessment.
 
+### Project structure and next steps
+
+- `public/`: browser interface and bundled fonts, icons, and PDF reader.
+- `server.js`, `store.js`: application endpoints and storage; new databases prefer Node.js built-in SQLite.
+- `scripts/`: account, exam, and browser regression checks; `docs/images/`: artwork and demo screenshots.
+- Priorities: translate remaining dynamic and server messages, verify optional integrations, and improve exam timing, multi-process behavior, and security review.
+
 ### Development checks
 
-`npm test` checks initialization, accounts, uploads, spreadsheet import, learning assignments, and server-side exam scoring. `npm run test:browser` uses Microsoft Edge at its default local Windows installation path to check roles, some language switching, and exam submission. Run `npm run test:exam-security` for the formal-exam regression checks. The checks include PDF upload, text extraction, and browser rendering. They are not a full security audit or end-to-end acceptance test.
+`npm test` checks initialization, accounts, uploads, spreadsheet import, learning assignments, and server-side exam scoring. `npm run test:browser` uses Microsoft Edge at its default local Windows installation path to check roles, some language switching, and exam submission. Run `npm run test:exam-security` for the formal-exam regression checks. The checks include PDF upload, text extraction, and browser rendering. GitHub Actions runs these checks on Linux and Windows. They are not a full security audit or end-to-end acceptance test.
 
 ### License
 
