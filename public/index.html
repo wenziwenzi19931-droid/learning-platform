@@ -6410,12 +6410,13 @@ function stuCourses(m){
  api("GET","/api/courses").then(function(list){if(Array.isArray(list)){DB.materials=list;paint()}}).catch(function(){});
 }
 function featuredCount(excludeId){return (DB.materials||[]).filter(function(x){return x.featured&&x.id!==excludeId}).length}
-function statCard(color,icon,label,num,sub,pct){
+function homeStatCard(color,icon,label,num,sub,pct,subTemplate,subN){
  pct=Math.max(0,Math.min(100,pct||0));
+ var subI18n=subTemplate?' data-i18n-template="'+subTemplate+'" data-n="'+subN+'"':' data-i18n-phrase="'+eA(sub)+'"';
  return '<div class="gstat-card" style="--sc:'+color+'">'+
-  '<div class="gs-head"><span class="gs-label">'+eH(label)+'</span><i class="ti ti-arrow-up-right gs-arrow"></i></div>'+
+  '<div class="gs-head"><span class="gs-label" data-i18n-phrase="'+eA(label)+'">'+eH(label)+'</span><i class="ti ti-arrow-up-right gs-arrow"></i></div>'+
   '<div class="gs-main"><span class="gs-icon"><i class="ti '+icon+'"></i></span><div class="gs-num">'+num+'</div></div>'+
-  '<div class="gs-sub">'+eH(sub)+'</div>'+
+  '<div class="gs-sub"'+subI18n+'>'+eH(sub)+'</div>'+
   '<div class="gs-bar"><i style="width:'+pct+'%"></i></div>'+
  '</div>';
 }
@@ -6426,10 +6427,10 @@ function homeStatsHtml(g,maps){
  var taskTotal=maps.length,taskDone=maps.filter(function(mp){return mapProgress(mp)>=100}).length;
  var taskPct=taskTotal?Math.round(taskDone/taskTotal*100):0;
  return '<div class="growth-stats home-stats">'+
-  statCard('#3b82f6','ti-target','学习任务',(taskTotal?(taskDone+'<small>/'+taskTotal+'</small>'):'0'),(taskTotal?('已完成 '+taskDone+' 个任务'):'暂无推送任务'),taskPct)+
-  statCard('#7c5cff','ti-book-2','学习时长',((uh>=10?Math.round(uh):uh.toFixed(1))+'<small data-i18n-code=lp345>小时</small>'),'累计学习时长',Math.min(100,Math.round(uh/10*100)))+
-  statCard('#ff8a3d','ti-award','成就徽章',(earnedB+'<small data-i18n-code=lp346>枚</small>'),('已解锁 '+badgePct+'% 成就'),badgePct)+
-  statCard('#37d67a','ti-flame','连续打卡',(g.streak+'<small data-i18n-code=lp347>天</small>'),(g.streak>0?'继续加油，保持节奏！':'今天开启第一次打卡'),Math.min(100,Math.round(g.streak/7*100)))+
+  homeStatCard('#3b82f6','ti-target','学习任务',(taskTotal?(taskDone+'<small>/'+taskTotal+'</small>'):'0'),(taskTotal?('已完成 '+taskDone+' 个任务'):'暂无推送任务'),taskPct,taskTotal?'home-tasks-done':'',taskDone)+
+  homeStatCard('#7c5cff','ti-book-2','学习时长',((uh>=10?Math.round(uh):uh.toFixed(1))+'<small data-i18n-code=lp345>小时</small>'),'累计学习时长',Math.min(100,Math.round(uh/10*100)))+
+  homeStatCard('#ff8a3d','ti-award','成就徽章',(earnedB+'<small data-i18n-code=lp346>枚</small>'),('已解锁 '+badgePct+'% 成就'),badgePct,'home-badges-percent',badgePct)+
+  homeStatCard('#37d67a','ti-flame','连续打卡',(g.streak+'<small data-i18n-code=lp347>天</small>'),(g.streak>0?'继续加油，保持节奏！':'今天开启第一次打卡'),Math.min(100,Math.round(g.streak/7*100)))+
  '</div>';
 }
 function featuredCoursesHtml(){
@@ -6501,7 +6502,7 @@ function stuHome(m){
  m.innerHTML=homeCarouselHtml()+
  homeStatsHtml(g,maps)+
  featuredCoursesHtml()+
- '<div class="grid g2"><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3><span data-i18n-phrase="徽章成就">徽章成就</span></h3><p>'+earned+'/'+total+' 已解锁</p></div></div>'+badgeHtml(g)+'</div><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3><span data-i18n-phrase="学习排行榜">学习排行榜</span></h3><p><span data-i18n-phrase="按经验值自动排行">按经验值自动排行</span></p></div></div>'+leaderboardHtml()+'</div></div>'+
+ '<div class="grid g2"><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3><span data-i18n-phrase="徽章成就">徽章成就</span></h3><p data-i18n-template="home-badges-count" data-used="'+earned+'" data-total="'+total+'">'+earned+'/'+total+' 已解锁</p></div></div>'+badgeHtml(g)+'</div><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3><span data-i18n-phrase="学习排行榜">学习排行榜</span></h3><p><span data-i18n-phrase="按经验值自动排行">按经验值自动排行</span></p></div></div>'+leaderboardHtml()+'</div></div>'+
  '<div class="section-title"><div><h3><span data-i18n-phrase="我的学习项目">我的学习项目</span></h3><p><span data-i18n-phrase="只展示导师推送给你的任务">只展示导师推送给你的任务</span></p></div></div>'+
  (maps.length?'<div class="lmap-wide-grid">'+maps.map(function(mp){return taskCourseCardHtml(mp,'data-map="'+eA(mp.id)+'"')}).join("")+'</div>':'<div class="empty"><span data-i18n-phrase="还没有导师推送的学习项目">还没有导师推送的学习项目</span></div>')+
  homeWrongReviewHtml();

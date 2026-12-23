@@ -27,6 +27,9 @@ assert.equal(await ev("document.querySelector('#toast').textContent"),'New passw
 await ev("document.querySelector('#new-pwd').value='long-password-one';document.querySelector('#new-pwd2').value='long-password-two';document.querySelector('#modal-save').click()");
 assert.equal(await ev("document.querySelector('#toast').textContent"),'The new passwords do not match');
 await ev("document.querySelector('#mcancel').click()");
+await ev("adminHome(document.querySelector('#main'))");
+assert.equal(await ev("document.querySelector('.gstat .l').textContent"),'整体完成率');
+await ev("view={name:'learning'};render()");
 await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");assert.ok((await ev("document.querySelector('#main .page-h h2').textContent")).includes('Dashboard'));
 await ev("document.querySelector('#main').innerHTML=deckHtml('pdf');view={name:'mat'};renderPdfDeck({id:'fixture-pdf',file:{url:'/test-document.pdf'}})");
 let deckReady=false;for(let i=0;i<100;i++){if(await ev("!!document.querySelector('#pdf-canvas') && document.querySelector('#deck-count').textContent.includes('1 / 1')")){deckReady=true;break}await new Promise(r=>setTimeout(r,100))}assert.ok(deckReady,'application PDF preview failed');
@@ -84,6 +87,12 @@ assert.ok((await ev("document.querySelector('.lmap-stage-h h3').textContent")).i
 await ev("document.querySelector('#app [data-language-switch]').click()");
 await ev("me.onboardingDone=true;me.nickname='Demo';me.department='通用';me.career='Demo';view={name:'home'};render();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.ok((await ev("document.querySelector('#main').textContent")).includes('My learning projects'));
+assert.equal(await ev("document.querySelector('.home-stats .gs-label').textContent"),'Learning tasks');
+assert.equal(await ev("document.querySelector('[data-i18n-template=home-tasks-done]').textContent"),'0 tasks completed');
+await ev("document.querySelector('#app [data-language-switch]').click()");
+assert.equal(await ev("document.querySelector('.home-stats .gs-label').textContent"),'学习任务');
+assert.equal(await ev("document.querySelector('[data-i18n-template=home-tasks-done]').textContent"),'已完成 0 个任务');
+await ev("document.querySelector('#app [data-language-switch]').click()");
 await ev("document.querySelector('#side [data-view=myscore]').click();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.ok((await ev("document.querySelector('#main').textContent")).includes('Experience XP'));
 await ev("document.querySelector('#side [data-view=learnmap]').click();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");

@@ -104,6 +104,9 @@
     '先完成上一阶段':'Complete the previous stage first', '先完成本关所有资料':'Complete all materials in this stage first',
     '作业上传中…':'Uploading assignment…', '作业已提交':'Assignment submitted',
     '反馈已发送，感谢你的建议！':'Feedback sent. Thank you for your suggestion!', '请填写反馈内容':'Enter your feedback',
+    '学习任务':'Learning tasks', '学习时长':'Learning time', '成就徽章':'Achievement badges', '连续打卡':'Check-in streak',
+    '暂无推送任务':'No tasks assigned', '累计学习时长':'Total learning time',
+    '继续加油，保持节奏！':'Keep up the momentum!', '今天开启第一次打卡':'Check in for the first time today',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -141,6 +144,9 @@
       else if (d.i18nTemplate === 'project-list-count') next=en ? n+' '+(n===1?'project':'projects') : '共 '+n+' 个项目';
       else if (d.i18nTemplate === 'project-card-stages') next=en ? n+' '+(n===1?'stage':'stages') : n+' 阶段';
       else if (d.i18nTemplate === 'project-card-progress') next=en ? 'Progress '+points+'%' : '进度 '+points+'%';
+      else if (d.i18nTemplate === 'home-tasks-done') next=en ? n+' '+(n===1?'task':'tasks')+' completed' : '已完成 '+n+' 个任务';
+      else if (d.i18nTemplate === 'home-badges-percent') next=en ? n+'% of achievements unlocked' : '已解锁 '+n+'% 成就';
+      else if (d.i18nTemplate === 'home-badges-count') next=en ? used+'/'+(Number(d.total)||0)+' unlocked' : used+'/'+(Number(d.total)||0)+' 已解锁';
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {
