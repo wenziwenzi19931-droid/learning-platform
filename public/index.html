@@ -2593,7 +2593,7 @@ setInterval(function(){if(me&&document.visibilityState==="visible"){api("POST","
 /* 全局 AI 浮窗（通用问答，不依赖知识库） */
 var aiDockHist=[];
 function aiDockRender(){var box=$("#aiDockMsgs");if(!box)return;
- if(!aiDockHist.length){box.innerHTML='<div class="ai-empty">你好呀～我是AI 助手 🤖<br>有任何问题直接问我，我帮你解答。<br><span style="font-size:12px" data-i18n-code=lp415>想针对某份资料精准提问，可去左侧「AI 助手」勾选资料。</span></div>';return}
+ if(!aiDockHist.length){box.innerHTML='<div class="ai-empty"><span data-i18n-phrase="你好呀～我是AI 助手 🤖">你好呀～我是AI 助手 🤖</span><br><span data-i18n-phrase="有任何问题直接问我，我帮你解答。">有任何问题直接问我，我帮你解答。</span><br><span style="font-size:12px" data-i18n-code=lp415>想针对某份资料精准提问，可去左侧「AI 助手」勾选资料。</span></div>';return}
  box.innerHTML=aiDockHist.map(function(h){if(h.img)return '<div class="ai-bubble a"><img src="'+eA(h.img)+'" style="max-width:100%;border-radius:10px;display:block"></div>';return '<div class="ai-bubble '+(h.role==="user"?"u":"a")+'">'+eH(h.content).replace(/\n/g,"<br>")+'</div>'}).join("");box.scrollTop=box.scrollHeight}
 function aiImgIntent(q){return /画(一张|一幅|个|张|幅|图)|生成.{0,6}(图片|图像|海报|配图|插画|示意图|知识卡片图)|图片形式|图形式|做成(一张)?图片|做成图|配图|海报|插画|来张图|出一张图|生成一张/.test(q)}
 function aiDockSend(){var inp=$("#aiDockQ");if(!inp)return;var q=(inp.value||"").trim();if(!q)return;inp.value="";
@@ -2712,14 +2712,14 @@ function openKCard(card){if(!card)return;var illus=aiStudio.cardImg||"";var body
 function studioDownload(){var d=aiStudio.data;if(!d){toast("请先生成内容");return}var ts=nowDate();if(aiStudio.type==="mindmap")downloadBlob("思维导图_"+ts+".opml",mmOpml(d),"text/x-opml;charset=utf-8");else if(aiStudio.type==="cards")downloadBlob("知识卡片_"+ts+".html",cardsHtmlDoc(d,aiStudio.cardImg),"text/html;charset=utf-8");else downloadBlob("问答卡片_"+ts+".html",qaHtmlDoc(d),"text/html;charset=utf-8")}
 function aiAssistant(m){
  var msgs=aiState.history.map(function(h){return aiBubble(h.role,h.content)}).join("");
- var boardOpts=["全部"].concat(BOARDS).map(function(b){return '<option'+(b===aiState.filter.board?" selected":"")+'>'+b+'</option>'}).join("");
- m.innerHTML='<div class="page-h"><h2>🤖 <span data-i18n-code=lp189>AI 助手</span></h2><p>勾选资料可做精准问答，也可以不勾选直接通用提问。'+(window.AI_ENABLED?'':'<b style="color:#e0900f" data-i18n-code=lp42> 当前未配置大模型 key，为模拟回答</b>')+'</p></div>'+
+ var boardOpts=["全部"].concat(BOARDS).map(function(b){return '<option value="'+eA(b)+'"'+(b==="全部"?' data-i18n-phrase="全部"':'')+(b===aiState.filter.board?" selected":"")+'>'+eH(b)+'</option>'}).join("");
+ m.innerHTML='<div class="page-h"><h2>🤖 <span data-i18n-code=lp189>AI 助手</span></h2><p><span data-i18n-phrase="勾选资料可做精准问答，也可以不勾选直接通用提问。">勾选资料可做精准问答，也可以不勾选直接通用提问。</span>'+(window.AI_ENABLED?'':'<b style="color:#e0900f" data-i18n-code=lp42> 当前未配置大模型 key，为模拟回答</b>')+'</p></div>'+
   '<div class="ai-wrap"><div class="ai-side">'+
-   '<div class="ai-side-h"><span>📚 资料库 <small id="ai-selcount" style="color:var(--muted);font-weight:600;font-size:12px"></small></span></div>'+
-   '<div class="ai-filter"><input id="ai-search" placeholder="🔍 搜索资料标题 / 分级…" value="'+eA(aiState.filter.q)+'"><div class="ai-fbar"><select id="ai-fboard">'+boardOpts+'</select><label class="ai-onlysel"><input type="checkbox" id="ai-onlysel"'+(aiState.filter.onlySel?" checked":"")+'> 只看已选</label></div></div>'+
+   '<div class="ai-side-h"><span><span data-i18n-phrase="📚 资料库">📚 资料库</span> <small id="ai-selcount" data-i18n-template="selected-materials" style="color:var(--muted);font-weight:600;font-size:12px"></small></span></div>'+
+   '<div class="ai-filter"><input id="ai-search" data-i18n-placeholder-phrase="🔍 搜索资料标题 / 分级…" placeholder="🔍 搜索资料标题 / 分级…" value="'+eA(aiState.filter.q)+'"><div class="ai-fbar"><select id="ai-fboard">'+boardOpts+'</select><label class="ai-onlysel"><input type="checkbox" id="ai-onlysel"'+(aiState.filter.onlySel?" checked":"")+'> <span data-i18n-phrase="只看已选">只看已选</span></label></div></div>'+
    '<div class="ai-selchips" id="ai-selchips"></div>'+
    '<div class="ai-mats" id="ai-mats"></div></div>'+
-   '<div class="ai-main"><div class="ai-main-h" data-i18n-code=lp43>💬 问答库</div><div class="ai-msgs" id="ai-msgs">'+msgs+'</div><div class="ai-input big"><textarea id="ai-q" placeholder="提问，或描述要画的图片…"></textarea><button class="btn" id="ai-img" title="根据描述生成图片（火山文生图）">🎨</button><button class="btn brand" id="ai-send" data-i18n-code=lp8>发送</button></div></div>'+
+   '<div class="ai-main"><div class="ai-main-h" data-i18n-code=lp43>💬 问答库</div><div class="ai-msgs" id="ai-msgs">'+msgs+'</div><div class="ai-input big"><textarea id="ai-q" data-i18n-placeholder-phrase="提问，或描述要画的图片…" placeholder="提问，或描述要画的图片…"></textarea><button class="btn" id="ai-img" data-i18n-title-phrase="根据描述生成图片（火山文生图）" title="根据描述生成图片（火山文生图）">🎨</button><button class="btn brand" id="ai-send" data-i18n-code=lp8>发送</button></div></div>'+
    '<div class="ai-studio"><div class="ai-studio-h" data-i18n-code=lp44>✨ 学习资料生成库</div>'+
     '<div class="ai-studio-tabs"><button data-studio="mindmap" class="'+(aiStudio.type==="mindmap"?"on":"")+'" data-i18n-code=lp45>🧠 思维导图</button><button data-studio="cards" class="'+(aiStudio.type==="cards"?"on":"")+'" data-i18n-code=lp46>🃏 知识卡片</button><button data-studio="qa" class="'+(aiStudio.type==="qa"?"on":"")+'" data-i18n-code=lp47>🔄 问答卡</button>'+
      '<button class="btn brand sm" id="studioGen" style="margin-left:auto" data-i18n-code=lp398>✨ 生成</button><button class="btn sm" id="studioDl" data-i18n-code=lp48>⬇ 下载</button></div>'+
@@ -2729,11 +2729,11 @@ function aiAssistant(m){
   function selIds(){return Object.keys(aiState.sel)}
  function paintSelChips(){var box=$("#ai-selchips");if(!box)return;var ids=selIds();
   if(!ids.length){box.innerHTML="";return}
-  box.innerHTML='<div class="selchips-h"><span data-i18n-code=lp49>✅ 当前知识库（问答/生成只用这些）</span><a id="ai-clearsel" data-i18n-code=lp3>清空</a></div>'+ids.map(function(id){var mt=byId(DB.materials,id);return '<span class="selchip" data-rm="'+id+'" title="点击移除">'+eH(mt?mt.title:id)+' <i>×</i></span>'}).join("");
+  box.innerHTML='<div class="selchips-h"><span data-i18n-code=lp49>✅ 当前知识库（问答/生成只用这些）</span><a id="ai-clearsel" data-i18n-code=lp3>清空</a></div>'+ids.map(function(id){var mt=byId(DB.materials,id);return '<span class="selchip" data-rm="'+id+'" data-i18n-title-phrase="点击移除" title="点击移除">'+eH(mt?mt.title:id)+' <i>×</i></span>'}).join("");
   var c=$("#ai-clearsel");if(c)c.addEventListener("click",function(){aiState.sel={};paintMats()});
   [].forEach.call(box.querySelectorAll("[data-rm]"),function(b){b.addEventListener("click",function(){delete aiState.sel[b.getAttribute("data-rm")];paintMats()})});
  }
- function updCount(){var sc=$("#ai-selcount");if(sc)sc.textContent="已选 "+selIds().length+" 份";paintSelChips()}
+ function updCount(){var sc=$("#ai-selcount");if(sc){sc.dataset.n=selIds().length;sc.textContent="已选 "+selIds().length+" 份"}paintSelChips()}
  function paintMats(){
   var f=aiState.filter,kw=(f.q||"").trim().toLowerCase();
   var list=(DB.materials||[]).filter(function(mt){

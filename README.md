@@ -13,7 +13,7 @@
 
 这是一个面向团队培训的自部署学习平台。它包含学习资料、学习项目与地图、考试、学习进度、能力模型、成长记录和管理看板，并提供可选的 AI 和企业系统集成。
 
-**双语进度：**登录页、侧边导航、学习地图、资料库、成绩页及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
+**双语进度：**登录页、侧边导航、学习地图、资料库、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
 
 ### 本地试运行
 
@@ -53,7 +53,7 @@ npm start
 
 A self-hosted learning platform for team training. It includes learning materials, projects and maps, assessments, progress tracking, competency models, achievements, and administrative dashboards. AI and enterprise integrations are optional.
 
-**Language coverage:** the login page, side navigation, and a few shared buttons support Chinese and English. Parts of the materials and question-bank pages and some forms are also translated. Most other screens and server messages remain in Chinese; the English interface is not complete.
+**Language coverage:** the login page, side navigation, learning maps, materials, achievements, some AI assistant controls, and common forms offer partial Chinese and English switching. Assessment question numbers, types, and statuses can also be switched. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
 
 ### Local trial
 

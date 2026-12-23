@@ -76,6 +76,17 @@
     '至少 12 位':'At least 12 characters', '请输入当前密码':'Enter your current password', '再次输入新密码':'Re-enter your new password',
     '仅用于正式考试（创建后不可更改；请勿复用已公开的练习题）':'Formal exam only (cannot be changed after creation; do not reuse exposed practice questions)',
     '拖拽文件到这里上传':'Drag a file here to upload', '发布到课程面板（学员端可见）':'Publish to the learner course catalog',
+    '请联系管理员重置密码':'Contact your administrator to reset your password',
+    '该登录方式即将开放':'This sign-in method is not available yet',
+    '勾选资料可做精准问答，也可以不勾选直接通用提问。':'Select materials to ask targeted questions, or ask a general question without selecting any.',
+    '📚 资料库':'📚 Materials', '只看已选':'Show selected only',
+    '🔍 搜索资料标题 / 分级…':'🔍 Search material titles or ratings…',
+    '提问，或描述要画的图片…':'Ask a question or describe an image…',
+    '根据描述生成图片（火山文生图）':'Generate an image from your description',
+    '点击移除':'Remove', '请先勾选左侧资料':'Select materials on the left first',
+    '请先生成内容':'Generate content first', '先输入图片描述':'Enter an image description first',
+    '你好呀～我是AI 助手 🤖':'Hello! I am your AI assistant 🤖',
+    '有任何问题直接问我，我帮你解答。':'Ask me a question and I will help you find an answer.',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -109,6 +120,7 @@
         next=d.ai==='1' ? (en ? 'Graded by '+(d.provider || 'AI') : '由 '+(d.provider || '大模型')+' 自动批阅') : (d.exam==='1' ? (en ? 'Graded on the server (written answers may use simulated grading)' : '服务端批阅（问答题可能使用模拟评分）') : (en ? 'Simulated grading. Configure an AI provider for AI grading.' : '本地模拟批阅，配置任一大模型 key 后可真实 AI 批阅'));
       }
       else if (d.i18nTemplate === 'attempts-exhausted') next=en ? 'No attempts left ('+used+'/'+max+'). Contact your administrator if you need another attempt.' : '本场考试次数已用完（'+used+'/'+max+'），如需补考请联系管理员。';
+      else if (d.i18nTemplate === 'selected-materials') next=en ? n+' selected' : '已选 '+n+' 份';
       if (next && el.textContent !== next) el.textContent=next;
     });
     document.querySelectorAll('[data-i18n-code]').forEach(el => { const pair=(window.LP_STATIC_TEXT || {})[el.dataset.i18nCode]; if (!pair) return; const next=pair[language === 'en' ? 1 : 0]; if (el.textContent !== next) el.textContent=next; });
