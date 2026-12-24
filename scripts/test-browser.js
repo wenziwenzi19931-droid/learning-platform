@@ -111,10 +111,18 @@ await ev("window.originalTestApi=api;window.progressCalls=0;api=function(method,
 assert.equal(await ev("window.progressCalls"),0);
 assert.equal(await ev("document.querySelector('#note-tip').textContent"),'Saving marks this material complete');
 assert.equal(await ev("document.querySelector('#mat-note').value"),'Unfinished notes');
+await ev("window.progressCalls=0;api=function(method,url,body){if(url==='/api/note')return new Promise(r=>setTimeout(r,100)).then(()=>window.originalTestApi(method,url,body));if(url==='/api/material-progress')window.progressCalls++;return window.originalTestApi(method,url,body)};document.querySelector('#save-note').click()");
+assert.equal(await ev("document.querySelector('#mat-note').readOnly"),true);
+await ev("document.querySelector('#mat-note').value='Edited during save';new Promise(r=>setTimeout(r,300))");
+assert.equal(await ev("window.progressCalls"),0);
+assert.equal(await ev("document.querySelector('#mat-note').readOnly"),false);
+assert.equal(await ev("document.querySelector('#note-tip').textContent"),'There are unsaved changes in your note');
 await ev("api=function(method,url,body){if(url==='/api/material-progress')return Promise.reject(new Error('Simulated progress failure'));return window.originalTestApi(method,url,body)};document.querySelector('#save-note').click()");
 let noteWarning=false;for(let i=0;i<100;i++){if(await ev("document.querySelector('#note-tip').textContent==='Note saved; learning progress was not updated'")){noteWarning=true;break}await new Promise(r=>setTimeout(r,50))}assert.ok(noteWarning,'failed progress was reported as completed');
 await ev("api=window.originalTestApi;new Promise(r=>setTimeout(r,900))");await ev("document.querySelector('#save-note').click()");
 let noteSaved=false;for(let i=0;i<100;i++){if(await ev("document.querySelector('#note-tip').textContent==='Saved ✓'")){noteSaved=true;break}await new Promise(r=>setTimeout(r,50))}assert.ok(noteSaved,'successful note and progress were not acknowledged');
+await ev("document.querySelector('#mat-note').value='More changes';document.querySelector('#mat-note').dispatchEvent(new Event('input'));new Promise(r=>setTimeout(r,1600))");
+assert.equal(await ev("document.querySelector('#note-tip').textContent"),'There are unsaved changes in your note');
 await ev("mountFsNote(document.querySelector('#mat-viewer-card'),'m-browser');new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.equal(await ev("document.querySelector('#fsNoteTa').placeholder"),'Write your learning notes here…');
 await ev("window.progressCalls=0;api=function(method,url,body){if(url==='/api/note')return Promise.reject(new Error('Simulated note failure'));if(url==='/api/material-progress')window.progressCalls++;return window.originalTestApi(method,url,body)};document.querySelector('#fsNoteSave').click();new Promise(r=>setTimeout(r,50))");

@@ -128,6 +128,7 @@
     '已浏览完资料':'Finished viewing the material', '视频已学习完成':'Video completed',
     '进度保存失败':'Could not save progress', '收起/展开':'Collapse or expand', '展开':'Expand',
     '笔记已保存，学习进度未更新':'Note saved; learning progress was not updated',
+    '笔记有未保存的修改':'There are unsaved changes in your note',
     'Word 分页阅读':'Word document pages', '课件翻页预览':'Slide preview',
     '缩小':'Zoom out', '还原':'Reset zoom', '放大':'Zoom in',
     '正在准备预览':'Preparing preview', '浏览器原生 PDF 预览':'Browser PDF preview',
