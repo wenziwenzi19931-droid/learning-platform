@@ -62,7 +62,7 @@ npm start
 
 ### 开发验证
 
-`npm test` 检查初始化、账号、上传、导入、学习分配和服务端考试计分；`npm run test:browser` 使用本机默认安装位置的 Microsoft Edge 验证角色操作、部分语言切换与考试提交，当前测试脚本为 Windows 环境编写。正式考试的安全回归检查可通过 `npm run test:exam-security` 运行。PDF 上传正文提取和浏览器渲染也包含在这些检查中。GitHub Actions 分别在 Linux 和 Windows 上运行这些检查；它们不等同于完整安全测试或全功能验收。
+`npm test` 检查初始化、账号、上传、导入、学习分配和服务端考试计分；`npm run test:browser` 使用本机默认安装位置的 Microsoft Edge 验证角色操作、部分语言切换、笔记保存失败处理与考试提交，当前测试脚本为 Windows 环境编写。正式考试的安全回归检查可通过 `npm run test:exam-security` 运行。PDF 上传正文提取和浏览器渲染也包含在这些检查中。GitHub Actions 分别在 Linux 和 Windows 上运行这些检查；它们不等同于完整安全测试或全功能验收。
 
 ### 许可证
 
@@ -116,7 +116,7 @@ Administrators can create users manually with passwords of at least 12 character
 
 ### Development checks
 
-`npm test` checks initialization, accounts, uploads, spreadsheet import, learning assignments, and server-side exam scoring. `npm run test:browser` uses Microsoft Edge at its default local Windows installation path to check roles, some language switching, and exam submission. Run `npm run test:exam-security` for the formal-exam regression checks. The checks include PDF upload, text extraction, and browser rendering. GitHub Actions runs these checks on Linux and Windows. They are not a full security audit or end-to-end acceptance test.
+`npm test` checks initialization, accounts, uploads, spreadsheet import, learning assignments, and server-side exam scoring. `npm run test:browser` uses Microsoft Edge at its default local Windows installation path to check roles, some language switching, note-save failure handling, and exam submission. Run `npm run test:exam-security` for the formal-exam regression checks. The checks include PDF upload, text extraction, and browser rendering. GitHub Actions runs these checks on Linux and Windows. They are not a full security audit or end-to-end acceptance test.
 
 ### License
 

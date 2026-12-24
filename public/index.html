@@ -5766,16 +5766,17 @@ function bindMaterialViewer(mat,kind){
  var frame=$("#learn-doc-frame");if(frame)frame.addEventListener("load",function(){updateMatBar(Math.max(60,materialProgressOf(mat.id,view.pkg).readPct||0))});
 }
 function removeFsNote(){var n=document.getElementById("fsNote");if(n)n.remove()}
+function setLocalizedPhrase(el,source){if(!el)return;el.setAttribute("data-i18n-phrase",source);el.textContent=lpTranslate(source)}
 function mountFsNote(card,matId){
  removeFsNote();if(!card)return;
  var nt=noteOf(matId);
  var n=document.createElement("div");n.id="fsNote";n.className="fs-note";
- n.innerHTML='<div class="fs-note-h" id="fsNoteH"><span data-i18n-code=lp286>📝 我的笔记</span><button class="fs-note-min" id="fsNoteMin" title="收起/展开">—</button></div>'+
-  '<div class="fs-note-b"><textarea id="fsNoteTa" placeholder="在这里记录学习笔记…">'+eH(nt.note||"")+'</textarea>'+
+ n.innerHTML='<div class="fs-note-h" id="fsNoteH"><span data-i18n-code=lp286>📝 我的笔记</span><button class="fs-note-min" id="fsNoteMin" data-i18n-title-phrase="收起/展开" title="收起/展开">—</button></div>'+
+  '<div class="fs-note-b"><textarea id="fsNoteTa" data-i18n-placeholder-phrase="在这里记录学习笔记…" placeholder="在这里记录学习笔记…">'+eH(nt.note||"")+'</textarea>'+
   '<div class="fs-note-foot"><button class="btn brand sm" id="fsNoteSave" data-i18n-code=lp27>💾 保存笔记</button><span id="fsNoteTip" class="fs-note-tip"></span></div></div>';
  card.appendChild(n);
- $("#fsNoteSave").addEventListener("click",function(){var ta=$("#fsNoteTa");saveNote(matId,{note:ta?ta.value:""});markMaterial(matId,view.pkg,100,0,true,"");var t=$("#fsNoteTip");if(t){t.textContent="已保存 ✓";setTimeout(function(){if(t)t.textContent=""},1500)}});
- $("#fsNoteMin").addEventListener("click",function(e){e.stopPropagation();var min=n.classList.toggle("min");this.textContent=min?"＋":"—";this.title=min?"展开":"收起"});
+ $("#fsNoteSave").addEventListener("click",async function(){var btn=this,ta=$("#fsNoteTa"),pkgId=view.pkg,t=$("#fsNoteTip");btn.disabled=true;try{if(!await saveNote(matId,{note:ta?ta.value:""}))return;var marked=await markMaterial(matId,pkgId,100,0,true,"");if(t&&t.isConnected){setLocalizedPhrase(t,marked?"已保存 ✓":"笔记已保存，学习进度未更新");if(marked)setTimeout(function(){if(t.isConnected){t.removeAttribute("data-i18n-phrase");t.textContent=""}},1500)}}finally{btn.disabled=false}});
+ $("#fsNoteMin").addEventListener("click",function(e){e.stopPropagation();var min=n.classList.toggle("min"),title=min?"展开":"收起";this.textContent=min?"＋":"—";this.setAttribute("data-i18n-title-phrase",title);this.title=lpTranslate(title)});
  var h=$("#fsNoteH"),dx=0,dy=0,drag=false;
  h.addEventListener("pointerdown",function(e){if(e.target&&e.target.closest&&e.target.closest("button"))return;drag=true;dx=e.clientX-n.offsetLeft;dy=e.clientY-n.offsetTop;try{h.setPointerCapture(e.pointerId)}catch(_e){}});
  h.addEventListener("pointermove",function(e){if(!drag)return;var maxX=(card.clientWidth-n.offsetWidth),maxY=(card.clientHeight-n.offsetHeight);n.style.left=Math.max(0,Math.min(maxX,e.clientX-dx))+"px";n.style.top=Math.max(0,Math.min(maxY,e.clientY-dy))+"px";n.style.right="auto";n.style.bottom="auto"});
@@ -5788,11 +5789,11 @@ function stuMaterial(m,matId){
  m.innerHTML='<div class="advtop"><a class="btn sm" id="back" data-i18n-code=lp28>← 返回</a></div>'+
   '<div class="material-view"><div>'+materialViewerHtml(mat,kind)+'</div>'+
   '<aside><div class="material-side-card"><div class="section-title" style="margin:0 0 10px"><div><h3 data-i18n-code=lp287>我的笔记</h3><p data-i18n-code=lp288>边学边记，保存后下次打开仍可见</p></div></div>'+
-   '<textarea id="mat-note" placeholder="在这里记录学习笔记…" style="width:100%;box-sizing:border-box;min-height:260px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical;background:var(--card);color:var(--ink)">'+eH(nt.note||"")+'</textarea>'+
-   '<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn brand" id="save-note" data-i18n-code=lp27>💾 保存笔记</button><span id="note-tip" style="font-size:12px;color:var(--muted)">'+(mp.completed?'本资料已完成':'保存后记为已学完')+'</span></div>'+
+   '<textarea id="mat-note" data-i18n-placeholder-phrase="在这里记录学习笔记…" placeholder="在这里记录学习笔记…" style="width:100%;box-sizing:border-box;min-height:260px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical;background:var(--card);color:var(--ink)">'+eH(nt.note||"")+'</textarea>'+
+   '<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button class="btn brand" id="save-note" data-i18n-code=lp27>💾 保存笔记</button><span id="note-tip" data-i18n-phrase="'+(mp.completed?'本资料已完成':'保存后记为已学完')+'" style="font-size:12px;color:var(--muted)">'+(mp.completed?'本资料已完成':'保存后记为已学完')+'</span></div>'+
   '</div></aside></div>';
  $("#back").addEventListener("click",function(){if(view.pkg){view={name:"pkg",id:view.pkg,from:view.from}}else if(view.from){view={name:"map",id:view.from}}else if(view.source){view={name:view.source}}else{view={name:"home"}}renderSide();render()});
- $("#save-note").addEventListener("click",function(){var ta=$("#mat-note");saveNote(matId,{note:ta?ta.value:""});markMaterial(matId,view.pkg,100,0,true,"");var tip=$("#note-tip");if(tip){tip.textContent="已保存 ✓";setTimeout(function(){var t=$("#note-tip");if(t)t.textContent="本资料已完成"},1500)}});
+ $("#save-note").addEventListener("click",async function(){var btn=this,ta=$("#mat-note"),pkgId=view.pkg,tip=$("#note-tip");btn.disabled=true;try{if(!await saveNote(matId,{note:ta?ta.value:""}))return;var marked=await markMaterial(matId,pkgId,100,0,true,"");if(tip&&tip.isConnected){setLocalizedPhrase(tip,marked?"已保存 ✓":"笔记已保存，学习进度未更新");if(marked)setTimeout(function(){if(tip.isConnected)setLocalizedPhrase(tip,"本资料已完成")},1500)}}finally{btn.disabled=false}});
  bindMaterialViewer(mat,kind);
  var vid=$("#learn-video");if(vid)vid.addEventListener("timeupdate",function(){if(vid.duration){var pct=Math.round(vid.currentTime/vid.duration*100);updateMatBar(pct);if(pct>=90)markMaterial(matId,view.pkg,0,pct,true,"视频已学习完成")}});
 }
@@ -5801,16 +5802,16 @@ function noteOf(mid){return DB.notes.filter(function(n){return n.userId===learne
 function updateMatBar(pct){var b=$("#mat-pbar");if(b)b.style.width=Math.max(0,Math.min(100,pct))+"%"}
 var __matSaving={};
 function markMaterial(mid,pkgId,readPct,videoPct,completed,msg){
- var key=mid+"|"+(pkgId||"");if(__matSaving[key]&&completed)return;__matSaving[key]=1;
- api("POST","/api/material-progress",{materialId:mid,pkgId:pkgId||"",readPct:readPct||0,videoPct:videoPct||0,completed:!!completed}).then(function(r){
+ var key=mid+"|"+(pkgId||"");if(__matSaving[key]&&completed)return Promise.resolve(false);__matSaving[key]=1;
+ return api("POST","/api/material-progress",{materialId:mid,pkgId:pkgId||"",readPct:readPct||0,videoPct:videoPct||0,completed:!!completed}).then(function(r){
   var mp=r.materialProgress;var old=DB.materialProgress.findIndex(function(x){return x.id===mp.id});if(old>=0)DB.materialProgress[old]=mp;else DB.materialProgress.push(mp);
   if(r.packageProgress){var pi=DB.progress.findIndex(function(x){return x.userId===learnerId()&&x.pkgId===r.packageProgress.pkgId});if(pi>=0)DB.progress[pi]=r.packageProgress;else DB.progress.push(r.packageProgress)}
-  DB.growth=r.growth||null;updateMatBar(Math.max(mp.readPct||0,mp.videoPct||0));var st=$("#mat-status");if(st){st.textContent=mp.completed?"已完成":"学习中";st.style.background=mp.completed?"var(--st-ok)":"#e0900f"}if(msg)toast(msg)
- }).catch(function(e){toast(e.message||"进度保存失败")}).finally(function(){setTimeout(function(){delete __matSaving[key]},800)})
+  DB.growth=r.growth||null;updateMatBar(Math.max(mp.readPct||0,mp.videoPct||0));var st=$("#mat-status");if(st){setLocalizedPhrase(st,mp.completed?"已完成":"学习中");st.style.background=mp.completed?"var(--st-ok)":"#e0900f"}if(msg)toast(msg);return true
+ }).catch(function(e){toast(e.message||"进度保存失败");return false}).finally(function(){setTimeout(function(){delete __matSaving[key]},800)})
 }
 function saveNote(mid,patch){
  var cur=noteOf(mid),next={materialId:mid,note:patch.note!=null?patch.note:cur.note,favorite:patch.favorite!=null?patch.favorite:cur.favorite,liked:patch.liked!=null?patch.liked:cur.liked};
- api("POST","/api/note",next).then(function(n){var i=DB.notes.findIndex(function(x){return x.id===n.id});if(i>=0)DB.notes[i]=n;else DB.notes.push(n);var mat=byId(DB.materials,mid);if(mat){mat.stats=mat.stats||{views:0,likes:0,favorites:0};if(patch.liked!=null&&cur.liked!==n.liked)mat.stats.likes=Math.max(0,(mat.stats.likes||0)+(n.liked?1:-1));if(patch.favorite!=null&&cur.favorite!==n.favorite)mat.stats.favorites=Math.max(0,(mat.stats.favorites||0)+(n.favorite?1:-1))}var b=$("#fav-mat");if(b)b.textContent=n.favorite?"⭐ 已收藏":"☆ 收藏资料";var lb=$("#like-mat");if(lb)lb.textContent=n.liked?"👍 已点赞":"👍 点赞";toast(patch.favorite!=null?(n.favorite?"已收藏":"已取消收藏"):(patch.liked!=null?(n.liked?"已点赞":"已取消点赞"):"笔记已保存"))}).catch(function(e){toast(e.message||"保存失败")})
+ return api("POST","/api/note",next).then(function(n){var i=DB.notes.findIndex(function(x){return x.id===n.id});if(i>=0)DB.notes[i]=n;else DB.notes.push(n);var mat=byId(DB.materials,mid);if(mat){mat.stats=mat.stats||{views:0,likes:0,favorites:0};if(patch.liked!=null&&cur.liked!==n.liked)mat.stats.likes=Math.max(0,(mat.stats.likes||0)+(n.liked?1:-1));if(patch.favorite!=null&&cur.favorite!==n.favorite)mat.stats.favorites=Math.max(0,(mat.stats.favorites||0)+(n.favorite?1:-1))}var b=$("#fav-mat");if(b)b.textContent=n.favorite?"⭐ 已收藏":"☆ 收藏资料";var lb=$("#like-mat");if(lb)lb.textContent=n.liked?"👍 已点赞":"👍 点赞";toast(patch.favorite!=null?(n.favorite?"已收藏":"已取消收藏"):(patch.liked!=null?(n.liked?"已点赞":"已取消点赞"):"笔记已保存"));return true}).catch(function(e){toast(e.message||"保存失败");return false})
 }
 /* 悬浮可拖动笔记窗：在资料全文预览页随时记录 */
 var NOTE_POS_KEY="learning_platform_note_pos";

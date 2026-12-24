@@ -121,6 +121,13 @@
     '课程、试题、资料相关的问题或建议':'Questions or suggestions about courses, assessments, or materials',
     '界面、流程、功能使用上的问题':'Issues with the interface, workflows, or features', '其它任何想反馈的内容':'Anything else you would like to share',
     '请详细描述你遇到的问题或建议…':'Describe your issue or suggestion…',
+    '在这里记录学习笔记…':'Write your learning notes here…',
+    '本资料已完成':'Material completed', '保存后记为已学完':'Saving marks this material complete',
+    '已保存 ✓':'Saved ✓', '学习中':'In progress',
+    '当前浏览器不支持全屏':'This browser does not support full screen',
+    '已浏览完资料':'Finished viewing the material', '视频已学习完成':'Video completed',
+    '进度保存失败':'Could not save progress', '收起/展开':'Collapse or expand', '展开':'Expand',
+    '笔记已保存，学习进度未更新':'Note saved; learning progress was not updated',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
