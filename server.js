@@ -106,6 +106,10 @@ app.use(express.static(path.join(__dirname, 'public'), {
 const loginGuard = new Map();
 const MAX_LOGIN_FAILS = Number(process.env.LOGIN_MAX_FAILS || 5);
 const LOGIN_LOCK_MS = Number(process.env.LOGIN_LOCK_MINUTES || 10) * 60 * 1000;
+// This guard is process-local; multi-process deployments need a shared limiter.
+const forceDeleteGuard = new Map();
+const FORCE_DELETE_MAX_FAILS = 5;
+const FORCE_DELETE_LOCK_MS = 10 * 60 * 1000;
 
 /* ---------- 令牌 ---------- */
 function readCookie(req, name) {
@@ -243,6 +247,19 @@ function recordLoginFail(req, account) {
   loginGuard.set(key, row);
 }
 function recordLoginSuccess(req, account) { loginGuard.delete(loginKey(req, account)); }
+function forceDeleteBlocked(userId) {
+  const row = forceDeleteGuard.get(userId), now = Date.now();
+  if (!row) return 0;
+  if (row.lockUntil && now < row.lockUntil) return Math.ceil((row.lockUntil - now) / 1000);
+  if ((row.lockUntil && now >= row.lockUntil) || now - row.startedAt >= FORCE_DELETE_LOCK_MS) forceDeleteGuard.delete(userId);
+  return 0;
+}
+function recordForceDeleteFailure(userId) {
+  const now = Date.now(), row = forceDeleteGuard.get(userId) || { fails: 0, startedAt: now, lockUntil: 0 };
+  row.fails++;
+  if (row.fails >= FORCE_DELETE_MAX_FAILS) row.lockUntil = now + FORCE_DELETE_LOCK_MS;
+  forceDeleteGuard.set(userId, row);
+}
 function dirStats(dir) {
   const out = { exists: fs.existsSync(dir), files: 0, bytes: 0 };
   if (!out.exists) return out;
@@ -1828,8 +1845,11 @@ app.delete('/api/:coll/:id', auth, staff, (req, res) => {
   let forced = false;
   if (wantForce) {
     if (req.user.role !== 'super') return res.status(403).json({ error: '仅一级管理员可强制删除并清除学习记录' });
+    const wait = forceDeleteBlocked(req.user.id);
+    if (wait) { res.set('Retry-After', String(wait)); return res.status(429).json({ error: '验证失败次数过多，请稍后再试' }); }
     const pw = (req.body && req.body.pw) || '';
-    if (!pw || !req.user.pwd || !bcrypt.compareSync(String(pw), req.user.pwd)) return res.status(403).json({ error: '当前管理员密码不正确' });
+    if (!pw || !req.user.pwd || !bcrypt.compareSync(String(pw), req.user.pwd)) { recordForceDeleteFailure(req.user.id); return res.status(403).json({ error: '当前管理员密码不正确' }); }
+    forceDeleteGuard.delete(req.user.id);
     forced = true;
     if (row) cascadeDeleteLearningRecords(db, coll, row);
   }

@@ -157,6 +157,7 @@
     '不填则不修改密码':'Leave blank to keep the current password', '已保存员工信息':'Learner details saved',
     '保存失败：':'Could not save: ', '删除失败：':'Could not delete: ', '删除失败':'Could not delete',
     '当前管理员密码不正确':'The current administrator password is incorrect',
+    '验证失败次数过多，请稍后再试':'Too many failed attempts. Please try again later',
     '确认强制删除':'Confirm permanent deletion', '该学习项目':'this learning project', '该学习地图':'this learning map',
     '删除后会同时清除相关学习记录，且不可恢复。':'Deleting this item also permanently removes its related learning records.',
     '请输入当前管理员密码以确认：':'Enter your current administrator password to confirm:',
@@ -174,6 +175,7 @@
     '管理员权限已更新':'Administrator access updated', '前台显示花名':'Display name shown to learners',
     '如：A002':'For example: A002', '一般与工号保持一致':'Usually the same as the employee ID',
     '管理员本人就是一份学员档案：前台学习、排行榜、学习地图匹配都使用这个工号和组织信息。':'The administrator also has a learner profile. Learning, leaderboards, and map matching use this employee ID and organization details.',
+    '当前登录账号':'Current account', '管理员本人即学员':'Administrators also have learner profiles',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };

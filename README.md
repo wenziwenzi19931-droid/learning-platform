@@ -53,7 +53,7 @@ npm start
 
 管理员可手动创建用户并设置至少 12 位的密码。表格批量导入暂时只能更新已有用户，新账号的安全批量开通功能尚未完成。AI 和钉钉登录需要单独配置，尚未完成全面验证；Moka 同步脚本尚未纳入当前候选版。钉钉集成启用后，钉钉客户端中的自动登录会从官方 CDN 加载 SDK。新建试卷时可选择练习卷或正式考试卷，创建后类型不可更改。正式考试卷仅对已分配学员提供题目，答案不随启动数据下发；考试由服务端计分，留空时默认只允许 1 次。请不要将已公开的练习题复用于正式考试。当前计时与多进程部署仍需进一步完善，不适用于高风险考核。
 
-一级管理员强制删除学习项目或地图及其关联学习记录时，需要输入**当前管理员账号密码**确认；密码通过请求正文提交，不放入网址。此操作不可恢复，使用前请先验证备份。
+一级管理员强制删除学习项目或地图及其关联学习记录时，需要输入**当前管理员账号密码**确认；密码通过请求正文提交，不放入网址。连续验证失败会暂时限制强制删除操作；该限制仅存在于当前进程，重启后重置，多进程部署需要独立配置共享限流。此操作不可恢复，使用前请先验证备份。
 
 ### 项目结构与后续工作
 
@@ -109,7 +109,7 @@ Open `http://127.0.0.1:3001` and sign in using the account you configured. The s
 
 Administrators can create users manually with passwords of at least 12 characters. Spreadsheet import currently updates existing users only; secure bulk activation of new accounts is not yet implemented. AI and DingTalk login require additional configuration and have not been comprehensively verified. Moka synchronization scripts are not included in this preparation copy. When DingTalk integration is enabled, automatic login in DingTalk loads the SDK from its official CDN. New quizzes can be created for practice or formal exams; their type cannot be changed later. Formal exam questions are available only to assigned learners without answer keys. Scores are calculated on the server, and the default attempt limit is one. Do not reuse previously exposed practice questions in an exam. Timing and multi-process behavior still need work; do not use this for high-stakes assessment.
 
-To permanently delete a learning project or map and its related learning records, the primary administrator must confirm with their **current account password**. The password is sent in the request body rather than the URL. This cannot be undone; verify your backups first.
+To permanently delete a learning project or map and its related learning records, the primary administrator must confirm with their **current account password**. The password is sent in the request body rather than the URL. Repeated failures temporarily limit force deletion in the current process; this resets on restart, and multi-process deployments need a separate shared limiter. This cannot be undone; verify your backups first.
 
 ### Project structure and next steps
 

@@ -74,6 +74,11 @@ async function request(route,opt){return fetch(base+route,opt)}
   assert.ok((await getAs('/api/bootstrap',token)).maps.some(m=>m.id==='t1'),'failed force delete removed the project');
   assert.equal((await forceDelete({force:1,pw:'temporary-password-for-test'})).status,200);
   assert.ok(!(await getAs('/api/bootstrap',token)).maps.some(m=>m.id==='t1'),'authorized force delete did not remove the project');
+  await save('maps','t-rate',{title:'Force-delete rate limit fixture',published:false,stages:[]});
+  const rateDelete=body=>request('/api/maps/t-rate',{method:'DELETE',headers,body:JSON.stringify(body)});
+  for(let i=0;i<5;i++)assert.equal((await rateDelete({force:1,pw:'wrong-password'})).status,403);
+  const limited=await rateDelete({force:1,pw:'temporary-password-for-test'});assert.equal(limited.status,429);assert.ok(Number(limited.headers.get('retry-after'))>0);
+  assert.ok((await getAs('/api/bootstrap',token)).maps.some(m=>m.id==='t-rate'),'rate-limited force delete removed the project');
   console.log('PASS: initialization, account rules, uploads, import, permissions, force-delete confirmation, progress, and exam grading');
  } finally {p.kill();await close(p);}
 })().catch(e=>{console.error(e.stack);process.exitCode=1}).finally(()=>{fs.rmSync(dir,{recursive:true,force:true})});

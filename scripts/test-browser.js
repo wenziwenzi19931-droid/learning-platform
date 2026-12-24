@@ -56,6 +56,12 @@ let learnerCreated=false;for(let i=0;i<100;i++){if(await ev("!document.querySele
 assert.equal(await ev("Object.hasOwn(DB.users.find(u=>u.jobNo==='new-fixture'),'pwd')"),false);
 await ev("view={name:'admins'};render();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.equal(await ev("document.querySelector('[data-i18n-template=admin-tier][data-n=\"2\"]').textContent"),'Level 2 administrator');
+assert.equal(await ev("document.querySelector('#adminSelfCard h3').textContent"),'Current account');
+assert.ok((await ev("document.querySelector('#adminSelfCard .t').textContent")).includes(await ev("me.name")));
+await ev("document.querySelector('#app [data-language-switch]').click()");
+assert.equal(await ev("document.querySelector('#adminSelfCard h3').textContent"),'当前登录账号');
+assert.ok((await ev("document.querySelector('#adminSelfCard .t').textContent")).includes(await ev("me.name")));
+await ev("document.querySelector('#app [data-language-switch]').click()");
 await ev("window.initialTierModules=(DB.rolePerms.find(r=>r.id==='__perms').t2||[]).slice().sort();document.querySelector('[data-permtier=\"2\"]').click();new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
 assert.equal(await ev("document.querySelector('#mask .mh h3').textContent"),'Level 2 administrator · editable modules');
 assert.ok(await ev("window.initialTierModules.includes('drills') && window.initialTierModules.includes('packages')"));
