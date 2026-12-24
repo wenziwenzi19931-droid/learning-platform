@@ -1828,8 +1828,8 @@ app.delete('/api/:coll/:id', auth, staff, (req, res) => {
   let forced = false;
   if (wantForce) {
     if (req.user.role !== 'super') return res.status(403).json({ error: '仅一级管理员可强制删除并清除学习记录' });
-    const pw = req.query.pw || (req.body && req.body.pw) || '';
-    if (pw !== 'querenshanchu') return res.status(403).json({ error: '删除密码错误' });
+    const pw = (req.body && req.body.pw) || '';
+    if (!pw || !req.user.pwd || !bcrypt.compareSync(String(pw), req.user.pwd)) return res.status(403).json({ error: '当前管理员密码不正确' });
     forced = true;
     if (row) cascadeDeleteLearningRecords(db, coll, row);
   }

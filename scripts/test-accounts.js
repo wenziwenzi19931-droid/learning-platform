@@ -30,7 +30,7 @@ async function request(route,opt){return fetch(base+route,opt)}
   assert.equal((await put('a1',{account:'sample-admin',jobNo:'sample-admin',name:'Demo',role:'admin'})).status,400);
   assert.equal((await put('a1',{account:'sample-admin',jobNo:'sample-admin',name:'Demo',role:'admin',pwd:'short'})).status,400);
   const valid=await put('a1',{account:'sample-admin',jobNo:'sample-admin',name:'Demo',role:'admin',pwd:'temporary-other-password'});assert.equal(valid.status,200,await valid.text());
-  const res=await request('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({account:'sample-admin',pwd:'temporary-other-password'})});assert.equal(res.status,200);
+  const res=await request('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({account:'sample-admin',pwd:'temporary-other-password'})});assert.equal(res.status,200);const otherAdminToken=(await res.json()).token;
   const bad=await request('/api/change-password',{method:'POST',headers,body:JSON.stringify({oldPwd:'temporary-password-for-test',newPwd:'short'})});assert.equal(bad.status,400);
   const template=await request('/api/student-template',{headers:{authorization:'Bearer '+token}});assert.equal(template.status,200);const bytes=Buffer.from(await template.arrayBuffer());assert.ok(bytes.length>100);
   const form=new FormData();form.append('file',new Blob(['A sample lesson'],{type:'text/plain'}),'lesson.txt');const upload=await request('/api/upload',{method:'POST',headers:{authorization:'Bearer '+token},body:form});assert.equal(upload.status,200,await upload.text());
@@ -65,6 +65,15 @@ async function request(route,opt){return fetch(base+route,opt)}
   assert.equal(concurrent.filter(r=>r.status===200).length,1);assert.ok(concurrent.some(r=>r.status===403||r.status===409));
   await save('quizzes','q4',{title:'Default attempt limit',board:'通用',examOnly:true,questions:[{id:'q4a',type:'single',stem:'Choose',options:['yes','no'],answer:0,points:100}]});
   assert.equal((await exam({quizId:'q4',answers:[0]})).status,200);assert.equal((await exam({quizId:'q4',answers:[0]})).status,403);
-  console.log('PASS: initialization, account rules, uploads, spreadsheet import, task visibility, permissions, progress, and server-side exam grading');
+  const forceDelete=(body,t=token)=>request('/api/maps/t1',{method:'DELETE',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify(body)});
+  assert.equal((await forceDelete({force:1,pw:'wrong-password'})).status,403);
+  assert.equal((await forceDelete({force:1,pw:'temporary-password-for-test'},studentToken)).status,403);
+  assert.equal((await forceDelete({force:1,pw:'temporary-other-password'},otherAdminToken)).status,403);
+  assert.equal((await request('/api/maps/t1?force=1',{method:'DELETE',headers})).status,403);
+  assert.equal((await request('/api/maps/t1?force=1&pw='+encodeURIComponent('temporary-password-for-test'),{method:'DELETE',headers})).status,403);
+  assert.ok((await getAs('/api/bootstrap',token)).maps.some(m=>m.id==='t1'),'failed force delete removed the project');
+  assert.equal((await forceDelete({force:1,pw:'temporary-password-for-test'})).status,200);
+  assert.ok(!(await getAs('/api/bootstrap',token)).maps.some(m=>m.id==='t1'),'authorized force delete did not remove the project');
+  console.log('PASS: initialization, account rules, uploads, import, permissions, force-delete confirmation, progress, and exam grading');
  } finally {p.kill();await close(p);}
 })().catch(e=>{console.error(e.stack);process.exitCode=1}).finally(()=>{fs.rmSync(dir,{recursive:true,force:true})});

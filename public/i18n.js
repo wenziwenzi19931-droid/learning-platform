@@ -155,18 +155,36 @@
     '员工真实姓名':'Learner’s full name', '如：S009':'For example: S009', '可用工号 / 手机号 / 姓名登录':'Sign in with employee ID, phone number, or name',
     '如：13800000000':'For example: 13800000000', '如：运营专员':'For example: Operations associate', '如：初级 / P3':'For example: Junior / P3',
     '不填则不修改密码':'Leave blank to keep the current password', '已保存员工信息':'Learner details saved',
-    '保存失败：':'Could not save: ', '删除失败：':'Could not delete: ',
+    '保存失败：':'Could not save: ', '删除失败：':'Could not delete: ', '删除失败':'Could not delete',
+    '当前管理员密码不正确':'The current administrator password is incorrect',
+    '确认强制删除':'Confirm permanent deletion', '该学习项目':'this learning project', '该学习地图':'this learning map',
+    '删除后会同时清除相关学习记录，且不可恢复。':'Deleting this item also permanently removes its related learning records.',
+    '请输入当前管理员密码以确认：':'Enter your current administrator password to confirm:',
+    '请输入当前管理员密码':'Enter your current administrator password',
+    '勾选':'Select', '可进入并编辑的板块（一级管理员始终拥有全部权限）：':'modules that this administrator can access and edit (the primary administrator always has full access):',
+    '拥有全部权限':'Full access', '暂未授权任何板块':'No modules granted', '权限已保存':'Permissions saved',
+    '以下现有权限没有对应开关，保存时会保留：':'The following existing permissions have no switches here and will be retained:',
+    '二级管理员 · 可编辑板块':'Level 2 administrator · editable modules',
+    '三级管理员 · 可编辑板块':'Level 3 administrator · editable modules',
+    '四级管理员 · 可编辑板块':'Level 4 administrator · editable modules',
+    '删除该管理员？其名下学员也会一并删除。':'Delete this administrator and all learners assigned to them?',
+    '学员身份':'Learner profile', '未设置中心':'No division set', '未设置部门':'No department set', '未设置岗位':'No position set',
+    '🔍 输入工号 / 姓名 / 账号':'🔍 Enter an employee ID, name, or account',
+    '已选择：':'Selected: ', '请先搜索并选择要设为管理员的人':'Search for and select a person first',
+    '管理员权限已更新':'Administrator access updated', '前台显示花名':'Display name shown to learners',
+    '如：A002':'For example: A002', '一般与工号保持一致':'Usually the same as the employee ID',
+    '管理员本人就是一份学员档案：前台学习、排行榜、学习地图匹配都使用这个工号和组织信息。':'The administrator also has a learner profile. Learning, leaderboards, and map matching use this employee ID and organization details.',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
   window.lpTranslate = function (s) { return language === 'en' ? phrases[s] || s : s; };
   const navigation = {
-    '学习中心':'Learning center', '管理后台':'Administration', '知识库':'Knowledge base', '教学设计':'Learning design', '平台运营':'Operations',
+    '学习中心':'Learning center', '管理后台':'Administration', '知识库':'Knowledge base', '教学设计':'Learning design', '平台运营':'Operations', '运营':'Operations',
     '数据看板':'Dashboard', '考核中心':'Assessments', '学习资料':'Materials', '考试题库':'Question bank', '文化爬塔':'Culture challenge',
     '能力模型':'Competency model', '布置学习项目':'Assign learning projects', '学习地图设计':'Learning map design', '匹配能力模型':'Assign competencies',
     '学员管理':'Learners', '管理员与权限':'Administrators & permissions', '组织架构':'Organization', '成长成就':'Achievements',
     '问题反馈':'Feedback', '操作日志':'Activity log', '公司介绍':'About the organization', '成长首页':'Home',
-    '学习项目':'Learning projects', '学习地图':'Learning maps', 'AI 助手':'AI assistant', '关于公司':'About the organization'
+    '学习项目':'Learning projects', '学习地图':'Learning maps', 'AI 助手':'AI assistant', '关于公司':'About the organization', '文化题库':'Culture question bank', '训战题库':'Training question bank', '学习包':'Learning packages'
   };
   window.lpTranslateNavigation = function (value) { return language === 'en' && navigation[value] ? navigation[value] : value; };
   let language = localStorage.getItem('learning-platform-language') === 'en' ? 'en' : 'zh';
@@ -205,6 +223,10 @@
         next=en ? kind+' · '+n+' incorrect '+(n===1?'attempt':'attempts')+' · '+(d.history==='1'?'Mastered ':'Last attempt ')+date : kind+' · 错 '+n+' 次 · '+(d.history==='1'?'掌握于 ':'最近 ')+date;
       }
       else if (d.i18nTemplate === 'learner-project-count') next=en ? n+' '+(n===1?'project':'projects')+' assigned' : '已推送 '+n+' 项学习项目';
+      else if (d.i18nTemplate === 'admin-tier') next=en ? (n===1?'Primary administrator':'Level '+n+' administrator') : ({1:'一级管理员',2:'二级管理员',3:'三级管理员',4:'四级管理员'}[n]||'管理员');
+      else if (d.i18nTemplate === 'editable-count') next=en ? n+' editable '+(n===1?'module':'modules') : '可编辑 '+n+' 个板块';
+      else if (d.i18nTemplate === 'admin-count') next=en ? n+' '+(n===1?'person':'people') : n+' 人';
+      else if (d.i18nTemplate === 'admin-assigned-count') next=en ? n+' assigned '+(n===1?'learner':'learners') : '管辖 '+n+' 名学员';
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {
@@ -220,6 +242,7 @@
       if (next && el.textContent !== next) el.textContent=next;
     });
     document.querySelectorAll('[data-i18n-code]').forEach(el => { const pair=(window.LP_STATIC_TEXT || {})[el.dataset.i18nCode]; if (!pair) return; const next=pair[language === 'en' ? 1 : 0]; if (el.textContent !== next) el.textContent=next; });
+    document.querySelectorAll('[data-i18n-navigation]').forEach(el => { const next=window.lpTranslateNavigation(el.dataset.i18nNavigation); if(el.textContent!==next)el.textContent=next; });
     document.querySelectorAll('[data-i18n-phrase]').forEach(el => { const source=el.dataset.i18nPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.textContent !== next) el.textContent=next; });
     document.querySelectorAll('[data-i18n-title-phrase]').forEach(el => { const source=el.dataset.i18nTitlePhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.title !== next) el.title=next; });
     document.querySelectorAll('[data-i18n-placeholder-phrase]').forEach(el => { const source=el.dataset.i18nPlaceholderPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.placeholder !== next) el.placeholder=next; });
