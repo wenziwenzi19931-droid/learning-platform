@@ -128,6 +128,15 @@
     '已浏览完资料':'Finished viewing the material', '视频已学习完成':'Video completed',
     '进度保存失败':'Could not save progress', '收起/展开':'Collapse or expand', '展开':'Expand',
     '笔记已保存，学习进度未更新':'Note saved; learning progress was not updated',
+    'Word 分页阅读':'Word document pages', '课件翻页预览':'Slide preview',
+    '缩小':'Zoom out', '还原':'Reset zoom', '放大':'Zoom in',
+    '正在准备预览':'Preparing preview', '浏览器原生 PDF 预览':'Browser PDF preview',
+    'PDF 渲染失败，已切换原生预览':'PDF rendering failed; using browser preview',
+    'PDF 组件未加载，已切换原生预览':'PDF viewer unavailable; using browser preview',
+    'Word 文档不能用浏览器保真预览。直接抽取正文会丢失表格、图片、页眉页脚和版式，所以这里不再显示容易误导的乱版预览。建议把 Word 另存为 PDF 后上传，或在服务器安装 LibreOffice 后自动转换为 PDF 预览。':'Browsers cannot reliably preserve Word formatting in a preview. Save the document as a PDF and upload it, or install LibreOffice on the server to enable conversion to PDF.',
+    '可以通过右上角打开或下载。暂不支持该格式直接内嵌预览。':'can be opened or downloaded above. Inline preview is not available for this format.',
+    '这段没有可预览数据':'No data to preview in this section', '表格预览失败：':'Spreadsheet preview failed: ',
+    '请下载原文件查看':'Download the original file to view it',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -168,6 +177,8 @@
       else if (d.i18nTemplate === 'home-tasks-done') next=en ? n+' '+(n===1?'task':'tasks')+' completed' : '已完成 '+n+' 个任务';
       else if (d.i18nTemplate === 'home-badges-percent') next=en ? n+'% of achievements unlocked' : '已解锁 '+n+'% 成就';
       else if (d.i18nTemplate === 'home-badges-count') next=en ? used+'/'+(Number(d.total)||0)+' unlocked' : used+'/'+(Number(d.total)||0)+' 已解锁';
+      else if (d.i18nTemplate === 'deck-page') next=en ? 'Page '+n+' / '+(Number(d.total)||0) : '第 '+n+' / '+(Number(d.total)||0)+' 页';
+      else if (d.i18nTemplate === 'sheet-range') next=en ? 'From row '+n+' · 40 rows per page · up to 30 columns' : '第 '+n+' 行起 · 单次 40 行 · 最多显示 30 列';
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {

@@ -5597,7 +5597,7 @@ function materialPdfUrl(mat){
 }
 function deckHtml(kind){
  var label=kind==="word"?"Word 分页阅读":"课件翻页预览";
- return '<div class="deck-viewer" id="deck-viewer"><div class="deck-toolbar"><button class="btn sm" id="deck-prev" data-i18n-code=lp267>← 上一页</button><b id="deck-count">'+label+'</b><button class="btn sm brand" id="deck-next" data-i18n-code=lp268>下一页 →</button><span class="deck-zoom"><button class="btn sm" id="deck-zoomout" title="缩小">🔍−</button><button class="btn sm" id="deck-zoomreset" title="还原">100%</button><button class="btn sm" id="deck-zoomin" title="放大">🔍+</button></span></div><div class="deck-stage" id="deck-stage"><button class="deck-arrow left" id="deck-left">‹</button><div class="deck-loading" id="deck-loading" data-i18n-code=lp269>正在准备预览…</div><button class="deck-arrow right" id="deck-right">›</button></div></div>';
+ return '<div class="deck-viewer" id="deck-viewer"><div class="deck-toolbar"><button class="btn sm" id="deck-prev" data-i18n-code=lp267>← 上一页</button><b id="deck-count" data-i18n-phrase="'+label+'">'+label+'</b><button class="btn sm brand" id="deck-next" data-i18n-code=lp268>下一页 →</button><span class="deck-zoom"><button class="btn sm" id="deck-zoomout" data-i18n-title-phrase="缩小" title="缩小">🔍−</button><button class="btn sm" id="deck-zoomreset" data-i18n-title-phrase="还原" title="还原">100%</button><button class="btn sm" id="deck-zoomin" data-i18n-title-phrase="放大" title="放大">🔍+</button></span></div><div class="deck-stage" id="deck-stage"><button class="deck-arrow left" id="deck-left">‹</button><div class="deck-loading" id="deck-loading" data-i18n-code=lp269>正在准备预览…</div><button class="deck-arrow right" id="deck-right">›</button></div></div>';
 }
 function materialViewerBody(mat,kind){
  var f=mat.file||{},u=eA(f.url||""),name=eH(f.name||"学习资料");
@@ -5611,9 +5611,9 @@ function materialViewerBody(mat,kind){
  if(kind==="slides")return f.previewUrl?deckHtml(kind):'<div class="file-open-panel"><div><div class="file-icon">📊</div><h4 data-i18n-code=lp273>PPT 课件已就绪</h4><p data-i18n-code=lp274>浏览器不能稳定直接播放 PPT。建议把 PPT 另存为 PDF 后上传，即可使用全屏、左右滑动、逐页翻页的课件预览；服务器安装 LibreOffice 后也可自动转换。</p><a class="btn brand" href="'+u+'" target="_blank" rel="noopener" data-i18n-code=lp7>打开原文件</a></div></div>';
  if(kind==="word"){
   if(f.previewKind==="html"&&f.previewUrl)return '<iframe id="learn-doc-frame" class="word-html-frame" loading="lazy" src="'+eA(f.previewUrl)+'"></iframe>';
-  return f.previewUrl?deckHtml(kind):'<div class="file-open-panel"><div><div class="file-icon">📝</div><h4 data-i18n-code=lp275>Word 课件已上传</h4><p>Word 文档不能用浏览器保真预览。直接抽取正文会丢失表格、图片、页眉页脚和版式，所以这里不再显示容易误导的乱版预览。建议把 Word 另存为 PDF 后上传，或在服务器安装 LibreOffice 后自动转换为 PDF 预览。</p><a class="btn brand" href="'+u+'" target="_blank" rel="noopener" data-i18n-code=lp7>打开原文件</a></div></div>';
+  return f.previewUrl?deckHtml(kind):'<div class="file-open-panel"><div><div class="file-icon">📝</div><h4 data-i18n-code=lp275>Word 课件已上传</h4><p data-i18n-phrase="Word 文档不能用浏览器保真预览。直接抽取正文会丢失表格、图片、页眉页脚和版式，所以这里不再显示容易误导的乱版预览。建议把 Word 另存为 PDF 后上传，或在服务器安装 LibreOffice 后自动转换为 PDF 预览。">Word 文档不能用浏览器保真预览。直接抽取正文会丢失表格、图片、页眉页脚和版式，所以这里不再显示容易误导的乱版预览。建议把 Word 另存为 PDF 后上传，或在服务器安装 LibreOffice 后自动转换为 PDF 预览。</p><a class="btn brand" href="'+u+'" target="_blank" rel="noopener" data-i18n-code=lp7>打开原文件</a></div></div>';
  }
- return '<div class="file-open-panel"><div><div class="file-icon">📦</div><h4 data-i18n-code=lp276>文件已上传</h4><p>'+name+' 可以通过右上角打开或下载。暂不支持该格式直接内嵌预览。</p><a class="btn brand" href="'+u+'" target="_blank" rel="noopener" data-i18n-code=lp7>打开原文件</a></div></div>';
+ return '<div class="file-open-panel"><div><div class="file-icon">📦</div><h4 data-i18n-code=lp276>文件已上传</h4><p>'+name+' <span data-i18n-phrase="可以通过右上角打开或下载。暂不支持该格式直接内嵌预览。">可以通过右上角打开或下载。暂不支持该格式直接内嵌预览。</span></p><a class="btn brand" href="'+u+'" target="_blank" rel="noopener" data-i18n-code=lp7>打开原文件</a></div></div>';
 }
 function materialViewerHtml(mat,kind){
  var f=mat.file||{},u=f.url||"",name=f.name||"在线学习内容";
@@ -5632,14 +5632,14 @@ function renderSheetPreview(mat,offset,sheet){
   var rows=r.rows||[],maxCols=Math.max.apply(null,[1].concat(rows.map(function(x){return x.length})));
   var head='<tr><th class="rowno">#</th>';for(var i=0;i<maxCols;i++)head+='<th>'+String.fromCharCode(65+i)+'</th>';head+='</tr>';
   var body=rows.map(function(row,ri){var s='<tr><td class="rowno">'+(r.offset+ri+1)+'</td>';for(var ci=0;ci<maxCols;ci++)s+='<td title="'+eA(row[ci]||"")+'">'+eH(row[ci]||"")+'</td>';return s+'</tr>'}).join("");
-  if(!body)body='<tr><td colspan="'+(maxCols+1)+'" style="text-align:center;color:var(--muted);padding:26px">这段没有可预览数据</td></tr>';
-  box.innerHTML='<div class="sheet-tools"><select id="sheet-select">'+sheets+'</select><button class="btn sm" id="sheet-prev" data-i18n-code=lp281>上一段</button><button class="btn sm brand" id="sheet-next" data-i18n-code=lp282>下一段</button><span class="sheet-state">第 '+(r.offset+1)+' 行起 · 单次 40 行 · 最多显示 30 列</span></div><div class="sheet-table-wrap"><table class="sheet-table">'+head+body+'</table></div>';
+  if(!body)body='<tr><td colspan="'+(maxCols+1)+'" style="text-align:center;color:var(--muted);padding:26px" data-i18n-phrase="这段没有可预览数据">这段没有可预览数据</td></tr>';
+  box.innerHTML='<div class="sheet-tools"><select id="sheet-select">'+sheets+'</select><button class="btn sm" id="sheet-prev" data-i18n-code=lp281>上一段</button><button class="btn sm brand" id="sheet-next" data-i18n-code=lp282>下一段</button><span class="sheet-state" data-i18n-template="sheet-range" data-n="'+(r.offset+1)+'">第 '+(r.offset+1)+' 行起 · 单次 40 行 · 最多显示 30 列</span></div><div class="sheet-table-wrap"><table class="sheet-table">'+head+body+'</table></div>';
   $("#sheet-prev").disabled=r.offset<=0;$("#sheet-next").disabled=!r.hasMore;
   $("#sheet-prev").addEventListener("click",function(){renderSheetPreview(mat,Math.max(0,r.offset-40),r.sheet)});
   $("#sheet-next").addEventListener("click",function(){renderSheetPreview(mat,r.offset+40,r.sheet)});
   $("#sheet-select").addEventListener("change",function(){renderSheetPreview(mat,0,this.value)});
  updateMatBar(Math.max(40,materialProgressOf(mat.id,view.pkg).readPct||0));
- }).catch(function(e){box.innerHTML='<div class="material-empty">表格预览失败：'+eH(e.message||"请下载原文件查看")+'</div>'});
+ }).catch(function(e){box.innerHTML='<div class="material-empty"><span data-i18n-phrase="表格预览失败：">表格预览失败：</span>'+(e.message?eH(e.message):'<span data-i18n-phrase="请下载原文件查看">请下载原文件查看</span>')+'</div>'});
 }
 var __pdfJsPromise=null;
 function loadPdfJs(){
@@ -5670,14 +5670,14 @@ function bindDeckZoom(redraw){
 }
 function updateDeckButtons(page,total){
  var c=$("#deck-count"),p=$("#deck-prev"),n=$("#deck-next"),l=$("#deck-left"),r=$("#deck-right");
- if(c)c.textContent=total?("第 "+page+" / "+total+" 页"):"正在准备预览";
+ if(c){if(total){c.removeAttribute("data-i18n-phrase");c.setAttribute("data-i18n-template","deck-page");c.dataset.n=page;c.dataset.total=total;c.textContent="第 "+page+" / "+total+" 页"}else{c.removeAttribute("data-i18n-template");setLocalizedPhrase(c,"正在准备预览")}}
  [p,l].forEach(function(b){if(b)b.disabled=page<=1});
  [n,r].forEach(function(b){if(b)b.disabled=total&&page>=total});
 }
 function nativePdfFallback(url,msg){
  var stage=$("#deck-stage");if(!stage)return;
  stage.innerHTML='<iframe class="pdf-fallback" id="learn-doc-frame" src="'+eA(url)+'#toolbar=1&navpanes=0"></iframe>';
- var c=$("#deck-count");if(c)c.textContent=msg||"浏览器原生 PDF 预览";
+ var c=$("#deck-count");if(c){c.removeAttribute("data-i18n-template");setLocalizedPhrase(c,msg||"浏览器原生 PDF 预览")}
 }
 function renderPdfDeck(mat){
  var url=materialPdfUrl(mat),stage=$("#deck-stage");
