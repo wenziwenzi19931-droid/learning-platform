@@ -138,6 +138,12 @@
     '可以通过右上角打开或下载。暂不支持该格式直接内嵌预览。':'can be opened or downloaded above. Inline preview is not available for this format.',
     '这段没有可预览数据':'No data to preview in this section', '表格预览失败：':'Spreadsheet preview failed: ',
     '请下载原文件查看':'Download the original file to view it',
+    '观看次数':'Views', '点赞次数':'Likes', '收藏次数':'Favorites', '评论数量':'Comments', '学习人数':'Learners',
+    '打开后可查看资料正文、附件、视频或音频内容。':'Open to view the material, attachments, video, or audio.',
+    '错':'Incorrect', '错题':'Incorrect answer', '试卷':'Assessment', '错题重练':'Retry question', '重新作答…':'Try your answer again…',
+    '解析：':'Explanation: ', '暂无解析':'No explanation available', '知道了':'Got it',
+    '还没有已掌握的历史错题。':'No mastered questions in your history yet.',
+    '暂时没有错题，继续保持。':'No incorrect answers to review. Keep it up!',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -180,6 +186,12 @@
       else if (d.i18nTemplate === 'home-badges-count') next=en ? used+'/'+(Number(d.total)||0)+' unlocked' : used+'/'+(Number(d.total)||0)+' 已解锁';
       else if (d.i18nTemplate === 'deck-page') next=en ? 'Page '+n+' / '+(Number(d.total)||0) : '第 '+n+' / '+(Number(d.total)||0)+' 页';
       else if (d.i18nTemplate === 'sheet-range') next=en ? 'From row '+n+' · 40 rows per page · up to 30 columns' : '第 '+n+' 行起 · 单次 40 行 · 最多显示 30 列';
+      else if (d.i18nTemplate === 'wrong-tab') next=en ? (d.history==='1'?'History':'To review')+' ('+n+')' : (d.history==='1'?'历史错题':'错题')+' ('+n+')';
+      else if (d.i18nTemplate === 'wrong-meta') {
+        const types=en?{single:'Single choice',multi:'Multiple choice',judge:'True / false',essay:'Written answer'}:{single:'单选',multi:'多选',judge:'判断',essay:'问答'};
+        const kind=types[d.type]||(en?'Question':'题'),date=d.date||'';
+        next=en ? kind+' · '+n+' incorrect '+(n===1?'attempt':'attempts')+' · '+(d.history==='1'?'Mastered ':'Last attempt ')+date : kind+' · 错 '+n+' 次 · '+(d.history==='1'?'掌握于 ':'最近 ')+date;
+      }
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {

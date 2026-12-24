@@ -6270,13 +6270,13 @@ function stuWrongBook(m){
  var cur=mine.filter(function(w){return !w.mastered});
  var cutoff=Date.now()-30*24*3600*1000;
  var hist=mine.filter(function(w){return w.mastered&&((Date.parse(w.masteredDate||w.lastDate||"")||0)>=cutoff)}).sort(function(a,b){return String(b.masteredDate||"").localeCompare(String(a.masteredDate||""))});
- var typeName={single:"单选",multi:"多选",judge:"判断",essay:"问答"};
  function rowHtml(w,history){var s=w.snapshot||{},q=byId(DB.quizzes,w.quizId);
-  return '<div class="row"><div class="ic" style="background:'+(history?"var(--st-ok)":"var(--st-bad)")+'">'+(history?"√":"错")+'</div><div class="info"><div class="t">'+eH(s.stem||"错题")+'</div><div class="m">'+eH((s.quizTitle||(q&&q.title)||"试卷"))+' · '+(typeName[s.type]||"题")+' · 错 '+(w.times||1)+' 次 · '+(history?("掌握于 "+(w.masteredDate||"").slice(0,10)):("最近 "+(w.lastDate||"")))+'</div></div><div class="ops">'+(history?'<button class="btn sm" data-review="'+w.id+'" data-i18n-code=lp335>回顾</button>':'<button class="btn sm brand" data-practice="'+w.id+'" data-i18n-code=lp30>重练</button><button class="btn sm" data-master="'+w.id+'" data-i18n-code=lp31>已掌握</button>')+'</div></div>'}
+  var date=history?(w.masteredDate||"").slice(0,10):(w.lastDate||""),count=Number(w.times)||1,quizTitle=s.quizTitle||(q&&q.title);
+  return '<div class="row"><div class="ic" style="background:'+(history?"var(--st-ok)":"var(--st-bad)")+'">'+(history?"√":'<span data-i18n-phrase="错">错</span>')+'</div><div class="info"><div class="t">'+(s.stem?eH(s.stem):'<span data-i18n-phrase="错题">错题</span>')+'</div><div class="m">'+(quizTitle?eH(quizTitle):'<span data-i18n-phrase="试卷">试卷</span>')+' · <span data-i18n-template="wrong-meta" data-type="'+eA(s.type||"")+'" data-n="'+count+'" data-history="'+(history?'1':'0')+'" data-date="'+eA(date)+'"></span></div></div><div class="ops">'+(history?'<button class="btn sm" data-review="'+w.id+'" data-i18n-code=lp335>回顾</button>':'<button class="btn sm brand" data-practice="'+w.id+'" data-i18n-code=lp30>重练</button><button class="btn sm" data-master="'+w.id+'" data-i18n-code=lp31>已掌握</button>')+'</div></div>'}
  var list=wrongTab==="history"?hist:cur;
  m.innerHTML='<div class="page-h"><h2><span data-i18n-code=lp209>错题复习</span></h2><p data-i18n-code=lp336>系统自动收集练习中的扣分题。重练答对后会移到「历史错题」，历史错题保留 30 天。</p></div>'+
-  '<div class="toolbar"><div class="seg" id="wbseg"><button data-wt="current" class="'+(wrongTab==="current"?"on":"")+'">错题 ('+cur.length+')</button><button data-wt="history" class="'+(wrongTab==="history"?"on":"")+'">历史错题 ('+hist.length+')</button></div></div>'+
-  (list.length?'<div class="rows">'+list.map(function(w){return rowHtml(w,wrongTab==="history")}).join("")+'</div>':'<div class="empty">'+(wrongTab==="history"?"还没有已掌握的历史错题。":"暂时没有错题，继续保持。")+'</div>');
+  '<div class="toolbar"><div class="seg" id="wbseg"><button data-wt="current" data-i18n-template="wrong-tab" data-n="'+cur.length+'" data-history="0" class="'+(wrongTab==="current"?"on":"")+'">错题 ('+cur.length+')</button><button data-wt="history" data-i18n-template="wrong-tab" data-n="'+hist.length+'" data-history="1" class="'+(wrongTab==="history"?"on":"")+'">历史错题 ('+hist.length+')</button></div></div>'+
+  (list.length?'<div class="rows">'+list.map(function(w){return rowHtml(w,wrongTab==="history")}).join("")+'</div>':'<div class="empty" data-i18n-phrase="'+(wrongTab==="history"?"还没有已掌握的历史错题。":"暂时没有错题，继续保持。")+'">'+(wrongTab==="history"?"还没有已掌握的历史错题。":"暂时没有错题，继续保持。")+'</div>');
  [].forEach.call(m.querySelectorAll("#wbseg button"),function(b){b.addEventListener("click",function(){wrongTab=b.getAttribute("data-wt");stuWrongBook(m)})});
  [].forEach.call(m.querySelectorAll("[data-practice]"),function(b){b.addEventListener("click",function(){practiceWrong(byId(DB.wrongs,b.getAttribute("data-practice")))})});
  [].forEach.call(m.querySelectorAll("[data-master]"),function(b){b.addEventListener("click",function(){masterWrong(b.getAttribute("data-master"))})});
@@ -6287,15 +6287,16 @@ function masterWrong(id,after){
 }
 function practiceWrong(w,afterMaster){
  if(!w||!w.snapshot)return;var s=w.snapshot,ans=[];
- var inner=s.type==="essay"?'<textarea id="wrong-essay" style="width:100%;min-height:120px;border:1px solid var(--line2);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)" placeholder="重新作答…"></textarea>':(s.options||[]).map(function(o,i){return '<div class="opt" data-wo="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+eH(o)+'</span></div>'}).join("");
- modalWide("错题重练",'<div class="q"><div class="qh">'+eH(s.stem)+'</div>'+inner+'<div class="fb" style="margin-top:12px">解析：'+eH(s.analysis||w.lastFeedback||"暂无解析")+'</div></div><div style="text-align:right"><button class="btn brand" id="wrong-check" data-i18n-code=lp337>检查答案</button></div>',null,"关闭");
+ var inner=s.type==="essay"?'<textarea id="wrong-essay" style="width:100%;min-height:120px;border:1px solid var(--line2);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)" data-i18n-placeholder-phrase="重新作答…" placeholder="重新作答…"></textarea>':(s.options||[]).map(function(o,i){return '<div class="opt" data-wo="'+i+'"><span class="k">'+String.fromCharCode(65+i)+'</span><span>'+eH(o)+'</span></div>'}).join("");
+ var explanation=s.analysis||w.lastFeedback;
+ modalWide("错题重练",'<div class="q"><div class="qh">'+eH(s.stem)+'</div>'+inner+'<div class="fb" style="margin-top:12px"><span data-i18n-phrase="解析：">解析：</span>'+(explanation?eH(explanation):'<span data-i18n-phrase="暂无解析">暂无解析</span>')+'</div></div><div style="text-align:right"><button class="btn brand" id="wrong-check" data-i18n-code=lp337>检查答案</button></div>',null,"关闭");
  setTimeout(function(){
   [].forEach.call(document.querySelectorAll("[data-wo]"),function(o){o.addEventListener("click",function(){var i=+o.getAttribute("data-wo");if(s.type==="multi"){var p=ans.indexOf(i);if(p>=0){ans.splice(p,1);o.classList.remove("sel")}else{ans.push(i);o.classList.add("sel")}}else{ans=[i];[].forEach.call(document.querySelectorAll("[data-wo]"),function(x){x.classList.remove("sel")});o.classList.add("sel")}})});
   $("#wrong-check").addEventListener("click",function(){var ok=false;if(s.type==="essay"){ok=($("#wrong-essay").value||"").trim().length>=8}else if(s.type==="multi"){ok=ans.slice().sort().join(",")===(s.answer||[]).slice().sort().join(",")}else ok=ans[0]===s.answer;if(ok){toast("答对了，已标记掌握");closeModal();masterWrong(w.id,afterMaster)}else toast("还不对，再看看解析")});
  },0);
 }
 function stuFavorites(m){
- var rows=(DB.notes||[]).filter(function(n){return n.userId===learnerId()&&(n.favorite||n.note)}).map(function(n){var mat=byId(DB.materials,n.materialId);if(!mat)return "";return '<div class="row"><div class="ic" style="background:'+(n.favorite?'#e0900f':'#2e6fb7')+'">'+(n.favorite?'⭐':'📝')+'</div><div class="info"><div class="t">'+eH(mat.title)+'</div><div class="m">'+eH(mat.board+' · '+mat.type)+'　·　'+eH((n.note||"").slice(0,80)||"已收藏")+'</div></div><button class="btn sm" data-openmat="'+mat.id+'" data-i18n-code=lp14>打开</button></div>'}).join("");
+ var rows=(DB.notes||[]).filter(function(n){return n.userId===learnerId()&&(n.favorite||n.note)}).map(function(n){var mat=byId(DB.materials,n.materialId);if(!mat)return "";var preview=n.note?eH(n.note.slice(0,80)):'<span data-i18n-phrase="已收藏">已收藏</span>';return '<div class="row"><div class="ic" style="background:'+(n.favorite?'#e0900f':'#2e6fb7')+'">'+(n.favorite?'⭐':'📝')+'</div><div class="info"><div class="t">'+eH(mat.title)+'</div><div class="m">'+eH(mat.board+' · '+mat.type)+'　·　'+preview+'</div></div><button class="btn sm" data-openmat="'+mat.id+'" data-i18n-code=lp14>打开</button></div>'}).join("");
  m.innerHTML='<div class="page-h"><h2><span data-i18n-code=lp387>笔记收藏</span></h2><p data-i18n-code=lp338>这里沉淀你收藏的资料和个人学习笔记。</p></div>'+(rows?'<div class="rows">'+rows+'</div>':'<div class="empty" data-i18n-code=lp339>还没有笔记或收藏，进入资料页即可添加。</div>');
  [].forEach.call(m.querySelectorAll("[data-openmat]"),function(b){b.addEventListener("click",function(){view={name:"mat",id:b.getAttribute("data-openmat")};renderSide();render()})});
 }
@@ -6314,7 +6315,7 @@ function departmentCourses(){
 }
 function courseStatsHtml(x){
  var st=x.stats||{views:0,likes:0,favorites:0};
- return '<div class="course-stats"><span title="观看次数">👁 '+(st.views||0)+'</span><span title="点赞次数">👍 '+(st.likes||0)+'</span><span title="收藏次数">★ '+(st.favorites||0)+'</span></div>';
+ return '<div class="course-stats"><span data-i18n-title-phrase="观看次数" title="观看次数">👁 '+(st.views||0)+'</span><span data-i18n-title-phrase="点赞次数" title="点赞次数">👍 '+(st.likes||0)+'</span><span data-i18n-title-phrase="收藏次数" title="收藏次数">★ '+(st.favorites||0)+'</span></div>';
 }
 function metricCount(x,keys){
  for(var i=0;i<keys.length;i++){
@@ -6331,7 +6332,7 @@ function learningMapLearnerCount(lm){
 function unitEngageStatsHtml(x,learners){
  var likes=metricCount(x,["likeCount","likes","likedBy"]);
  var comments=metricCount(x,["commentCount","comments","reviews"]);
- return '<div class="course-stats"><span title="点赞次数">👍 '+likes+'</span><span title="评论数量">💬 '+comments+'</span><span title="学习人数">👥 '+(learners||0)+'</span></div>';
+ return '<div class="course-stats"><span data-i18n-title-phrase="点赞次数" title="点赞次数">👍 '+likes+'</span><span data-i18n-title-phrase="评论数量" title="评论数量">💬 '+comments+'</span><span data-i18n-title-phrase="学习人数" title="学习人数">👥 '+(learners||0)+'</span></div>';
 }
 function courseCoverHtml(x){
  var cover=(x.cover&&x.cover.url)?'<img src="'+eA(x.cover.url)+'" alt="">':((x.file&&x.file.url&&/^image\//.test(x.file.mime||""))?'<img src="'+eA(x.file.url)+'" alt="">':'');
@@ -6339,7 +6340,7 @@ function courseCoverHtml(x){
  return '<div class="course-cover'+no+'">'+cover+(cover?'':'<span class="course-watermark">'+eH(mark)+'</span>')+'<span class="course-board">'+eH(x.board)+(x.cat?' · '+eH(x.cat):"")+'</span><span class="course-play">▶</span></div>';
 }
 function courseCardHtml(x,attrs,ops){
- var cc=bcol(x.board),meta='<div class="course-tt">'+eH(x.title)+'</div><div class="course-dd">'+eH(x.desc||"打开后可查看资料正文、附件、视频或音频内容。")+'</div>';
+ var cc=bcol(x.board),meta='<div class="course-tt">'+eH(x.title)+'</div>'+(x.desc?'<div class="course-dd">'+eH(x.desc)+'</div>':'<div class="course-dd" data-i18n-phrase="打开后可查看资料正文、附件、视频或音频内容。">打开后可查看资料正文、附件、视频或音频内容。</div>');
  return '<div class="course-card" '+(attrs||('data-course="'+x.id+'"'))+' style="--c1:'+cc[0]+';--c2:'+cc[1]+'">'+courseCoverHtml(x)+'<div class="course-meta"><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><span class="subtag" style="margin-left:0">'+eH(x.type||"资料")+'</span>'+(x.featured?'<span class="subtag" style="margin-left:0" data-i18n-code=lp340>精品</span>':'')+starsHtml(x.stars)+'</div>'+meta+courseStatsHtml(x)+(ops||"")+'</div></div>';
 }
 function courseStripCard(x){
@@ -7256,7 +7257,7 @@ function modal(title,body,onSave,okText){buildModal(title,body,onSave,okText,fal
 function modalWide(title,body,onSave,okText){buildModal(title,body,onSave,okText,true)}
 function buildModal(title,body,onSave,okText,wide){
  var html='<div class="mask" id="mask"><div class="modal'+(wide?" wide":"")+'"><div class="mh"><h3>'+(window.lpHasPhrase(title)?lpPhraseSpan(title):eH(title))+'</h3><button class="x" id="mx">×</button></div><div class="mb">'+body+'</div><div class="mf">'+
-  (onSave?'<button class="btn" id="mcancel"><span data-i18n-phrase="取消">取消</span></button><button class="btn brand" id="modal-save"><span data-i18n-phrase="保存">保存</span></button>':'<button class="btn pri" id="mcancel">'+(okText||"关闭")+'</button>')+'</div></div></div>';
+  (onSave?'<button class="btn" id="mcancel"><span data-i18n-phrase="取消">取消</span></button><button class="btn brand" id="modal-save"><span data-i18n-phrase="保存">保存</span></button>':'<button class="btn pri" id="mcancel">'+(window.lpHasPhrase(okText||"关闭")?lpPhraseSpan(okText||"关闭"):eH(okText))+'</button>')+'</div></div></div>';
  $("#modalRoot").innerHTML=html;
   $("#mx").addEventListener("click",closeModal);$("#mcancel").addEventListener("click",closeModal);
   // 不再“点击空白处就关闭”，避免鼠标移出编辑区误触丢失内容；只能点 保存/取消/× 或按 Esc 关闭
