@@ -144,6 +144,18 @@
     '解析：':'Explanation: ', '暂无解析':'No explanation available', '知道了':'Got it',
     '还没有已掌握的历史错题。':'No mastered questions in your history yet.',
     '暂时没有错题，继续保持。':'No incorrect answers to review. Keep it up!',
+    '一级管理员可以查看全部学员，并指定他们归属的二级管理员。':'Primary administrators can view all learners and assign them to an administrator.',
+    '管理归属于你的学员账号。':'Manage learner accounts assigned to you.',
+    '表格导入目前只能更新已有学员，不能创建新账号。':'Spreadsheet import currently updates existing learners only; it cannot create accounts.',
+    '账号':'Account', '角色':'Role', '归属':'Administrator', '未指定':'Not assigned',
+    '模板下载失败':'Could not download the template', '正在导入学员名单...':'Importing learner records…', '导入失败':'Import failed',
+    '删除该学员？':'Delete this learner?', '新增员工信息':'Add learner', '编辑员工信息':'Edit learner',
+    '创建员工学习角色':'Create learner profile', '编辑员工学习角色':'Edit learner profile', '点击上传头像':'Click to upload an avatar',
+    '未指定中心':'No division selected', '未设置':'Not set', '新的学员':'New learner', '请选择':'Select an option', '该中心通用':'All departments in this division',
+    '员工真实姓名':'Learner’s full name', '如：S009':'For example: S009', '可用工号 / 手机号 / 姓名登录':'Sign in with employee ID, phone number, or name',
+    '如：13800000000':'For example: 13800000000', '如：运营专员':'For example: Operations associate', '如：初级 / P3':'For example: Junior / P3',
+    '不填则不修改密码':'Leave blank to keep the current password', '已保存员工信息':'Learner details saved',
+    '保存失败：':'Could not save: ', '删除失败：':'Could not delete: ',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -192,6 +204,7 @@
         const kind=types[d.type]||(en?'Question':'题'),date=d.date||'';
         next=en ? kind+' · '+n+' incorrect '+(n===1?'attempt':'attempts')+' · '+(d.history==='1'?'Mastered ':'Last attempt ')+date : kind+' · 错 '+n+' 次 · '+(d.history==='1'?'掌握于 ':'最近 ')+date;
       }
+      else if (d.i18nTemplate === 'learner-project-count') next=en ? n+' '+(n===1?'project':'projects')+' assigned' : '已推送 '+n+' 项学习项目';
       else if (d.i18nTemplate === 'project-count') { const total=Number(d.total)||0; next=en ? n+' '+(n===1?'stage':'stages')+' · '+total+' '+(total===1?'item':'items') : n+' 个阶段 · '+total+' 个内容'; }
       else if (d.i18nTemplate === 'project-stage') next=en ? 'Stage '+n+' · ' : '阶段 '+n+' · ';
       else if (d.i18nTemplate === 'project-stage-meta') {

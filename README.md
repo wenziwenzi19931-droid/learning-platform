@@ -25,7 +25,7 @@ Screenshots use synthetic people, courses, and data from an isolated demonstrati
 - **成长与管理：**展示经验、徽章、能力模型和管理看板，并支持不同角色。
 - **可选集成：**AI 问答和资料生成、钉钉登录等功能需要自行配置，详见下方限制。
 
-**语言支持：**登录页、侧边导航、新学员引导与反馈、学员首页统计、学习项目列表与阶段进度、学习地图、资料库、笔记收藏、错题复习、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
+**语言支持：**登录页、侧边导航、新学员引导与反馈、学员首页统计、学习项目列表与阶段进度、学习地图、资料库、笔记收藏、错题复习、学员管理、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
 
 ### 本地试运行
 
@@ -79,7 +79,7 @@ A self-hosted learning platform for team training. It includes learning material
 - **Growth and administration:** show experience, badges, competency models and dashboards for different roles.
 - **Optional integrations:** AI questions and content generation, DingTalk sign-in and related services require separate configuration; see the limitations below.
 
-**Language coverage:** the login page, side navigation, learner onboarding and feedback, home statistics, project lists and stage progress, learning maps, materials, notes and favorites, incorrect-answer review, achievements, some AI assistant controls, and common forms offer partial Chinese and English switching. Assessment question numbers, types, and statuses can also be switched. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
+**Language coverage:** the login page, side navigation, learner onboarding and feedback, home statistics, project lists and stage progress, learning maps, materials, notes and favorites, incorrect-answer review, learner management, achievements, some AI assistant controls, and common forms offer partial Chinese and English switching. Assessment question numbers, types, and statuses can also be switched. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
 
 ### Local trial
 

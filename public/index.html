@@ -2407,8 +2407,8 @@ function api(method,url,body){
  })
 }
 function save(){/* 持久化改为按动作调用后端 API */}
-function apiUpsert(coll,obj){return api("PUT","/api/"+coll+"/"+encodeURIComponent(obj.id),obj).catch(function(e){toast("保存失败："+e.message);if(typeof bootstrap==="function")setTimeout(bootstrap,300);return null})}
-function apiDelete(coll,id){return api("DELETE","/api/"+coll+"/"+encodeURIComponent(id)).catch(function(e){toast("删除失败："+e.message);if(typeof bootstrap==="function")setTimeout(bootstrap,300);return null})}
+function apiUpsert(coll,obj){return api("PUT","/api/"+coll+"/"+encodeURIComponent(obj.id),obj).catch(function(e){toast(lpTranslate("保存失败：")+e.message);if(typeof bootstrap==="function")setTimeout(bootstrap,300);return null})}
+function apiDelete(coll,id){return api("DELETE","/api/"+coll+"/"+encodeURIComponent(id)).catch(function(e){toast(lpTranslate("删除失败：")+e.message);if(typeof bootstrap==="function")setTimeout(bootstrap,300);return null})}
 function apiForceDelete(coll,id,pw){return api("DELETE","/api/"+coll+"/"+encodeURIComponent(id)+"?force=1&pw="+encodeURIComponent(pw)).catch(function(e){toast("删除失败："+e.message);if(typeof bootstrap==="function")setTimeout(bootstrap,300);return null})}
 function confirmForceDelete(label){var pw=prompt("删除"+label+"将同步清除其所有学习记录和学习信息，且不可恢复。\n请输入超级管理员删除密码以确认：");if(pw===null)return null;if(!pw){toast("已取消");return null}return pw}
 function apiNewVersion(coll,id){return api("POST","/api/"+coll+"/"+encodeURIComponent(id)+"/new-version",{}).catch(function(e){toast("复制新版失败："+e.message);return null})}
@@ -5451,8 +5451,9 @@ function editMap(mp){
 
 /* ===================== 管理员：学员管理 ===================== */
 function adminStudents(m){
- m.innerHTML='<div class="page-h"><h2><span data-i18n-code=lp207>学员管理</span></h2><p>'+(me.role==="super"?"一级管理员可以查看全部学员，并指定他们归属的二级管理员。":"管理归属于你的学员账号。")+'</p></div>'+
-  '<div class="toolbar"><div class="spacer"></div><button class="btn sm" id="stuTpl" data-i18n-code=lp247>下载名单模板</button><button class="btn sm" id="stuImport" data-i18n-code=lp248>表格导入</button><input type="file" id="stuImportFile" accept=".xlsx,.xls,.csv" style="display:none"><button class="btn brand" id="add" data-i18n-code=lp249>+ 新增学员</button></div><div class="rows" id="rows"></div>';
+ var description=me.role==="super"?"一级管理员可以查看全部学员，并指定他们归属的二级管理员。":"管理归属于你的学员账号。";
+ m.innerHTML='<div class="page-h"><h2><span data-i18n-code=lp207>学员管理</span></h2><p data-i18n-phrase="'+eA(description)+'">'+eH(description)+'</p></div>'+
+  '<div class="toolbar"><div class="spacer"></div><button class="btn sm" id="stuTpl" data-i18n-code=lp247>下载名单模板</button><button class="btn sm" id="stuImport" data-i18n-code=lp248>表格导入</button><input type="file" id="stuImportFile" accept=".xlsx,.xls,.csv" style="display:none"><button class="btn brand" id="add" data-i18n-code=lp249>+ 新增学员</button></div><p style="color:var(--muted);font-size:13px" data-i18n-phrase="表格导入目前只能更新已有学员，不能创建新账号。">表格导入目前只能更新已有学员，不能创建新账号。</p><div class="rows" id="rows"></div>';
  $("#add").addEventListener("click",function(){editStudentProfile(null)});
  $("#stuTpl").addEventListener("click",function(){
   fetch("/api/student-template",{headers:{Authorization:"Bearer "+TOKEN},credentials:"same-origin"}).then(function(r){
@@ -5472,9 +5473,10 @@ function adminStudents(m){
   }).then(function(j){
    (j.imported||[]).concat(j.updated||[]).forEach(function(u){var old=byId(DB.users,u.id);if(old)Object.assign(old,u);else DB.users.push(u)});
    adminStudents(m);
-   var msg="导入 "+((j.imported||[]).length)+" 人，更新 "+((j.updated||[]).length)+" 人，跳过 "+((j.skipped||[]).length)+" 人";
+   var en=document.documentElement.lang==="en",created=(j.imported||[]).length,updated=(j.updated||[]).length,skipped=(j.skipped||[]).length;
+   var msg=en?"Imported "+created+", updated "+updated+", skipped "+skipped:"导入 "+created+" 人，更新 "+updated+" 人，跳过 "+skipped+" 人";
    toast(msg);
-   if((j.skipped||[]).length)alert(msg+"\n\n跳过明细：\n"+j.skipped.slice(0,20).map(function(x){return "第 "+x.row+" 行 "+(x.jobNo||x.name||"")+"："+x.reason}).join("\n"));
+   if(skipped)alert(msg+(en?"\n\nSkipped rows:\n":"\n\n跳过明细：\n")+j.skipped.slice(0,20).map(function(x){return (en?"Row "+x.row+" ":"第 "+x.row+" 行 ")+(x.jobNo||x.name||"")+"："+x.reason}).join("\n"));
   }).catch(function(e){toast(e.message||"导入失败")}).finally(function(){var f=$("#stuImportFile");if(f)f.value=""});
  });
  var rows=$("#rows");var list=DB.users.filter(function(u){return u.role==="student"&&!u.isDeleted&&(me.role==="super"||u.adminId===me.id)});
@@ -5482,10 +5484,10 @@ function adminStudents(m){
  rows.innerHTML=list.map(function(u){var maps=DB.maps.filter(function(mp){return mokaTaskVisibleForLearner(mp,u)}).length;
   var admin=byId(DB.users,u.adminId);
   return '<div class="row"><div class="avatar" style="width:42px;height:42px">'+eH(u.name.slice(-2))+'</div>'+
-   '<div class="info"><div class="t">'+eH(u.name)+(u.nickname?' · 花名 '+eH(u.nickname):'')+' <span style="color:var(--muted);font-weight:500;font-size:13px">工号 '+eH(u.jobNo||"-")+'</span></div><div class="m">账号 '+eH(u.account||"-")+' · 部门 '+eH(u.department||"通用")+(u.career?' · 角色 '+eH(u.career)+' / '+eH(u.warzone||"-"):'')+' · '+(me.role==="super"?'归属 '+eH(admin?admin.name:"未指定")+' · ':"")+'已推送 '+maps+' 项学习项目</div></div>'+
+   '<div class="info"><div class="t">'+eH(u.name)+(u.nickname?' · <span data-i18n-phrase="花名">花名</span> '+eH(u.nickname):'')+' <span style="color:var(--muted);font-weight:500;font-size:13px"><span data-i18n-phrase="工号">工号</span> '+eH(u.jobNo||"-")+'</span></div><div class="m"><span data-i18n-phrase="账号">账号</span> '+eH(u.account||"-")+' · <span data-i18n-phrase="部门">部门</span> '+eH(u.department||"通用")+(u.career?' · <span data-i18n-phrase="角色">角色</span> '+eH(u.career)+' / '+eH(u.warzone||"-"):'')+' · '+(me.role==="super"?'<span data-i18n-phrase="归属">归属</span> '+(admin?eH(admin.name):'<span data-i18n-phrase="未指定">未指定</span>')+' · ':"")+'<span data-i18n-template="learner-project-count" data-n="'+maps+'">已推送 '+maps+' 项学习项目</span></div></div>'+
    '<div class="ops"><button class="btn sm" data-ed="'+u.id+'" data-i18n-code=lp2>编辑</button><button class="btn sm danger" data-del="'+u.id+'" data-i18n-code=lp1>删除</button></div></div>'}).join("");
  [].forEach.call(rows.querySelectorAll("[data-ed]"),function(b){b.addEventListener("click",function(){editStudentProfile(byId(DB.users,b.getAttribute("data-ed")))})});
- [].forEach.call(rows.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){if(confirm("删除该学员？")){DB.users=DB.users.filter(function(z){return z.id!==b.getAttribute("data-del")});apiDelete("users",b.getAttribute("data-del"));adminStudents(m);toast("已删除")}})});
+ [].forEach.call(rows.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){if(!confirm(lpTranslate("删除该学员？")))return;var id=b.getAttribute("data-del");b.disabled=true;apiDelete("users",id).then(function(r){if(!r||!r.ok)return;DB.users=DB.users.filter(function(z){return z.id!==id});adminStudents(m);toast("已删除")}).finally(function(){b.disabled=false})})});
 }
 function uploadFile(file){var fd=new FormData();fd.append("file",file);return fetch("/api/upload",{method:"POST",headers:{Authorization:"Bearer "+TOKEN},body:fd}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"上传失败");return j})})}
 /* 通用「点缩略图即上传」图片上传位：缩略图本身就是上传按钮，上传后显示图片 */
@@ -5884,7 +5886,7 @@ function editStudentProfile(u){
  u=u||{id:uid("u"),account:"",jobNo:"",pwd:"",name:"",role:"student",department:"",subDepartment:"",career:"",jobLevel:"",adminId:me.role==="super"?defaultAdmin:me.id,avatarUrl:""};
  var state={avatarUrl:u.avatarUrl||""};
  function uniqList(arr){var o=[];arr.forEach(function(x){x=String(x||"").trim();if(x&&o.indexOf(x)<0)o.push(x)});return o}
- function opts(arr,cur,empty){return '<option value="">'+eH(empty||"请选择")+'</option>'+arr.map(function(x){return '<option value="'+eA(x)+'" '+(String(x)===String(cur)?"selected":"")+'>'+eH(x)+'</option>'}).join("")}
+ function opts(arr,cur,empty){var label=empty||"请选择";return '<option value=""'+(window.lpHasPhrase(label)?' data-i18n-phrase="'+eA(label)+'"':'')+'>'+eH(label)+'</option>'+arr.map(function(x){return '<option value="'+eA(x)+'" '+(String(x)===String(cur)?"selected":"")+'>'+eH(x)+'</option>'}).join("")}
  function careerOpts(center,dept){return uniqList(orgJobNames(center,dept).concat((DB.users||[]).map(function(x){return x.career})).concat((DB.competencies||[]).map(function(c){return c.career}))).map(function(x){return '<option value="'+eA(x)+'"></option>'}).join("")}
  function levelOpts(){return uniqList(["初级","中级","高级","专家"].concat((DB.users||[]).map(function(x){return x.jobLevel})).concat((DB.competencies||[]).map(function(c){return c.level}))).map(function(x){return '<option value="'+eA(x)+'"></option>'}).join("")}
  function initial(){return (displayName(u)||"学").slice(-1)}
@@ -5894,62 +5896,63 @@ function editStudentProfile(u){
  var body='<div class="student-editor">'+
   '<section class="student-preview">'+
    '<div class="student-preview-top"><span class="student-pill on" data-i18n-code=lp291>角色档案</span><span class="student-pill" id="se-preview-center">'+eH(centerValue||"未指定中心")+'</span></div>'+
-   '<div class="student-preview-main"><label class="student-avatar" id="se-avatar" title="点击上传头像" '+avHtml()+'><span id="se-avatar-initial">'+(state.avatarUrl?'':eH(initial()))+'</span><input type="file" id="se-avatar-file" accept="image/*"></label><h3 id="se-preview-name">'+eH(displayName(u)||"新的学员")+'</h3><p data-i18n-code=lp292>头像会作为学员统一头像，显示在左上角用户区、成长成就排行榜和相关学习记录里。</p><div class="avatar-actions"><button type="button" class="btn sm" id="se-ai-avatar" data-i18n-code=lp293>✨ AI 生成头像</button><button type="button" class="btn sm" id="se-clear-avatar" data-i18n-code=lp294>清除头像</button></div></div>'+
+   '<div class="student-preview-main"><label class="student-avatar" id="se-avatar" data-i18n-title-phrase="点击上传头像" title="点击上传头像" '+avHtml()+'><span id="se-avatar-initial">'+(state.avatarUrl?'':eH(initial()))+'</span><input type="file" id="se-avatar-file" accept="image/*"></label><h3 id="se-preview-name">'+eH(displayName(u)||"新的学员")+'</h3><p data-i18n-code=lp292>头像会作为学员统一头像，显示在左上角用户区、成长成就排行榜和相关学习记录里。</p><div class="avatar-actions"><button type="button" class="btn sm" id="se-ai-avatar" data-i18n-code=lp293>✨ AI 生成头像</button><button type="button" class="btn sm" id="se-clear-avatar" data-i18n-code=lp294>清除头像</button></div></div>'+
    '<div class="student-preview-meta"><div class="student-stat"><span data-i18n-code=lp295>部门</span><b id="se-preview-sub">'+eH(u.subDepartment||"未设置")+'</b></div><div class="student-stat"><span data-i18n-code=lp296>岗位</span><b id="se-preview-career">'+eH(u.career||"未设置")+'</b></div><div class="student-stat"><span data-i18n-code=lp297>职级</span><b id="se-preview-level">'+eH(u.jobLevel||"未设置")+'</b></div></div>'+
   '</section>'+
-  '<section class="student-form-card"><div class="student-form-head"><div class="student-form-ico">👑</div><div><h3>'+eH(isNew?"创建员工学习角色":"编辑员工学习角色")+'</h3><p data-i18n-code=lp298>真实姓名、工号、手机号用于后台管理；花名和头像用于学员端展示。中心、部门、岗位、职级会影响学习地图和能力模型匹配。</p></div></div>'+
+  '<section class="student-form-card"><div class="student-form-head"><div class="student-form-ico">👑</div><div><h3 data-i18n-phrase="'+(isNew?"创建员工学习角色":"编辑员工学习角色")+'">'+eH(isNew?"创建员工学习角色":"编辑员工学习角色")+'</h3><p data-i18n-code=lp298>真实姓名、工号、手机号用于后台管理；花名和头像用于学员端展示。中心、部门、岗位、职级会影响学习地图和能力模型匹配。</p></div></div>'+
    '<div class="student-form-grid">'+
-    '<div class="field"><label data-i18n-code=lp299>姓名</label><input id="se-name" value="'+eA(u.name||"")+'" placeholder="员工真实姓名"></div>'+
-    '<div class="field"><label data-i18n-code=lp397>花名</label><input id="se-nick" maxlength="20" value="'+eA(u.nickname||"")+'" placeholder="例如：小橙、星河、北辰"></div>'+
-    '<div class="field"><label data-i18n-code=lp300>工号</label><input id="se-job" value="'+eA(u.jobNo||"")+'" placeholder="如：S009"></div>'+
-    '<div class="field"><label data-i18n-code=lp301>账号</label><input id="se-acct" value="'+eA(u.account||"")+'" placeholder="可用工号 / 手机号 / 姓名登录"></div>'+
-    '<div class="field"><label data-i18n-code=lp302>手机号</label><input id="se-phone" value="'+eA(u.phone||"")+'" placeholder="如：13800000000"></div>'+
+    '<div class="field"><label data-i18n-code=lp299>姓名</label><input id="se-name" value="'+eA(u.name||"")+'" data-i18n-placeholder-phrase="员工真实姓名" placeholder="员工真实姓名"></div>'+
+    '<div class="field"><label data-i18n-code=lp397>花名</label><input id="se-nick" maxlength="20" value="'+eA(u.nickname||"")+'" data-i18n-placeholder-phrase="例如：小橙、星河、北辰" placeholder="例如：小橙、星河、北辰"></div>'+
+    '<div class="field"><label data-i18n-code=lp300>工号</label><input id="se-job" value="'+eA(u.jobNo||"")+'" data-i18n-placeholder-phrase="如：S009" placeholder="如：S009"></div>'+
+    '<div class="field"><label data-i18n-code=lp301>账号</label><input id="se-acct" value="'+eA(u.account||"")+'" data-i18n-placeholder-phrase="可用工号 / 手机号 / 姓名登录" placeholder="可用工号 / 手机号 / 姓名登录"></div>'+
+    '<div class="field"><label data-i18n-code=lp302>手机号</label><input id="se-phone" value="'+eA(u.phone||"")+'" data-i18n-placeholder-phrase="如：13800000000" placeholder="如：13800000000"></div>'+
     '<div class="field"><label data-i18n-code=lp400>中心</label><select id="se-dept">'+opts(BOARDS,centerValue,"未指定")+'</select></div>'+
     '<div class="field"><label data-i18n-code=lp295>部门</label><select id="se-sub">'+opts(orgDeptNamesOf(centerValue),u.subDepartment||"","该中心通用")+'</select></div>'+
-    '<div class="field"><label data-i18n-code=lp296>岗位</label><input id="se-career" list="se-career-opts" value="'+eA(u.career||"")+'" placeholder="如：运营专员"><datalist id="se-career-opts">'+careerOpts(centerValue,u.subDepartment||"")+'</datalist></div>'+
-    '<div class="field"><label data-i18n-code=lp297>职级</label><input id="se-level" list="se-level-opts" value="'+eA(u.jobLevel||"")+'" placeholder="如：初级 / P3"><datalist id="se-level-opts">'+levelOpts()+'</datalist></div>'+
+    '<div class="field"><label data-i18n-code=lp296>岗位</label><input id="se-career" list="se-career-opts" value="'+eA(u.career||"")+'" data-i18n-placeholder-phrase="如：运营专员" placeholder="如：运营专员"><datalist id="se-career-opts">'+careerOpts(centerValue,u.subDepartment||"")+'</datalist></div>'+
+    '<div class="field"><label data-i18n-code=lp297>职级</label><input id="se-level" list="se-level-opts" value="'+eA(u.jobLevel||"")+'" data-i18n-placeholder-phrase="如：初级 / P3" placeholder="如：初级 / P3"><datalist id="se-level-opts">'+levelOpts()+'</datalist></div>'+
     adminField+
-    '<div class="field wide"><label data-i18n-code=lp303>密码</label><input id="se-pwd" type="password" value="'+''+'" placeholder="'+(isNew?'至少 12 位':'不填则不修改密码')+'"></div>'+
+    '<div class="field wide"><label data-i18n-code=lp303>密码</label><input id="se-pwd" type="password" value="'+''+'" data-i18n-placeholder-phrase="'+(isNew?'至少 12 位':'不填则不修改密码')+'" placeholder="'+(isNew?'至少 12 位':'不填则不修改密码')+'"></div>'+
    '</div></section></div>';
  modalWide((isNew?"新增":"编辑")+"员工信息",body,function(){
-  u.name=$("#se-name").value.trim()||"学员";
-  u.nickname=$("#se-nick").value.trim();
-  u.jobNo=$("#se-job").value.trim();
-  u.account=$("#se-acct").value.trim()||u.phone||u.jobNo||u.name;
-  u.phone=$("#se-phone").value.trim();
-  u.department=$("#se-dept").value||"";
-  u.subDepartment=$("#se-sub").value||"";
-  u.career=$("#se-career").value.trim();
-  u.jobLevel=$("#se-level").value.trim();
-  u.avatarUrl=state.avatarUrl||"";
-  u.role="student";
-  if(me.role==="super"){u.adminId=$("#se-admin").value}else u.adminId=me.id;
-  var pwd=$("#se-pwd").value;if((isNew||pwd)&&pwd.length<12){toast("密码至少 12 位");return}if(isNew||pwd)u.pwd=pwd;else delete u.pwd;
-  if(isNew)DB.users.push(u);
-  apiUpsert("users",u).then(function(r){
-   if(r&&r.id){
-    var idx=DB.users.findIndex(function(x){return x.id===u.id});
-    if(idx>=0)DB.users[idx]=r;else DB.users.push(r);
-    u=r;
-   }
+  var draft=Object.assign({},u),pwd=$("#se-pwd").value;
+  draft.name=$("#se-name").value.trim()||"学员";
+  draft.nickname=$("#se-nick").value.trim();
+  draft.jobNo=$("#se-job").value.trim();
+  draft.phone=$("#se-phone").value.trim();
+  draft.account=$("#se-acct").value.trim()||draft.phone||draft.jobNo||draft.name;
+  draft.department=$("#se-dept").value||"";
+  draft.subDepartment=$("#se-sub").value||"";
+  draft.career=$("#se-career").value.trim();
+  draft.jobLevel=$("#se-level").value.trim();
+  draft.avatarUrl=state.avatarUrl||"";
+  draft.role="student";
+  draft.adminId=me.role==="super"?$("#se-admin").value:me.id;
+  if((isNew||pwd)&&pwd.length<12){toast("密码至少 12 位");return}if(isNew||pwd)draft.pwd=pwd;else delete draft.pwd;
+  var activeModal=$("#mask"),saveButton=$("#modal-save"),form=activeModal&&activeModal.querySelector(".mb");
+  if(saveButton)saveButton.disabled=true;if(form)form.inert=true;
+  apiUpsert("users",draft).then(function(r){
+   if(!r||!r.id)return;
+   var idx=DB.users.findIndex(function(x){return x.id===draft.id});
+   if(idx>=0)DB.users[idx]=r;else DB.users.push(r);
+   u=r;
    if(me&&me.id===u.id)me=u;
    if(DB.studentProfile&&DB.studentProfile.id===u.id)DB.studentProfile=u;
    (DB.leaderboard||[]).forEach(function(r){if(r.userId===u.id){r.name=displayName(u);r.avatarUrl=u.avatarUrl||"";r.avatarId=u.avatarId||""}});
    DB.growth=null;
    applyMeProfile();
-   closeModal();
-   adminStudents($("#main"));
+   if(activeModal&&activeModal.isConnected){closeModal();if(view.name==="students")adminStudents($("#main"))}
    toast("已保存员工信息");
-  });
+  }).finally(function(){if(saveButton)saveButton.disabled=false;if(form)form.inert=false});
  },"保存员工信息");
  setTimeout(function(){
   function refreshPreview(){
-   var name=($("#se-nick").value||$("#se-name").value||"新的学员").trim();
-   $("#se-preview-name").textContent=name;
-   $("#se-preview-center").textContent=$("#se-dept").value||"未指定中心";
-   $("#se-preview-sub").textContent=$("#se-sub").value||"未设置";
-   $("#se-preview-career").textContent=$("#se-career").value||"未设置";
-   $("#se-preview-level").textContent=$("#se-level").value||"未设置";
+   var entered=($("#se-nick").value||$("#se-name").value||"").trim(),name=entered||"新的学员";
+   function preview(selector,value,fallback){var el=$(selector);if(value){el.removeAttribute("data-i18n-phrase");el.textContent=value}else setLocalizedPhrase(el,fallback)}
+   preview("#se-preview-name",entered,"新的学员");
+   preview("#se-preview-center",$("#se-dept").value,"未指定中心");
+   preview("#se-preview-sub",$("#se-sub").value,"未设置");
+   preview("#se-preview-career",$("#se-career").value,"未设置");
+   preview("#se-preview-level",$("#se-level").value,"未设置");
    var ini=$("#se-avatar-initial");if(ini&&!state.avatarUrl)ini.textContent=(name||"学").slice(-1);
   }
   function paintAvatar(){
