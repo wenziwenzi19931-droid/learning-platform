@@ -5,6 +5,11 @@
     en: { welcome: 'Welcome to Learning Platform', subtitle: 'Start your learning journey', accountLogin: 'Account sign in', accountPlaceholder: 'Enter your account', password: 'Password', remember: 'Remember me', forgot: 'Forgot password?', signIn: 'Sign in', otherLogin: 'Other sign-in options', brand: 'Learning Platform', logout: 'Sign out' }
   };
   const phrases = {
+    '返回试卷列表':'Back to assessments', '下载当前成绩':'Download results', '查看统计':'View statistics',
+    '全部中心':'All divisions', '全部地图':'All learning maps', '全部项目':'All projects', '全部学员':'All learners',
+    '学习地图':'Learning maps', '待批阅':'Pending review', '已批阅':'Reviewed', '已通过':'Passed', '未通过':'Not passed', '未参加':'Not attempted',
+    '搜索学员 / 工号 / 作业 / 文件':'Search learners, IDs, assignments, or files', '搜索试卷 / 学员 / 工号':'Search assessments, learners, or IDs',
+    '试卷列表按是否存在对应成绩筛选；同一试卷可能同时包含通过和未通过的学员。':'Assessment filters match any learner with that result; an assessment can have both passed and not-passed learners.',
     '学习资料':'Learning materials', '管理课件、文件、工具，按板块与分级归类；勾选可设为首页精品课程。':'Manage learning materials, files, and tools. Organize them by category and feature selected items on the home page.',
     '+ 新增资料':'+ Add material', '搜索资料名称 / 说明 / 板块':'Search materials, descriptions, or categories',
     '考试题库':'Question bank', '从「新建试卷」进入后，可手动录入或上传 Excel 自动转换成线上试卷。':'Create an assessment manually or import questions from an Excel spreadsheet.',
@@ -211,6 +216,7 @@
       } else if (d.i18nTemplate === 'quiz-summary') {
         next=en ? n+' questions · '+points+' points · '+(d.exam==='1' ? 'Time limit: '+minutes+' minutes; leaving the page is recorded'+(max>0?' · Attempt '+used+' of '+max:'') : 'Submit your answers when finished') : '共 '+n+' 题 · 满分 '+points+' 分 · '+(d.exam==='1' ? '限时 '+minutes+' 分钟，切出页面会记录'+(max>0?' · 本场限考 '+max+' 次，这是第 '+used+' 次':'') : '答完点底部「提交批阅」');
       } else if (d.i18nTemplate === 'remaining-attempts') next=en ? 'Time remaining'+(max>0?' · '+(max-used)+' attempts left':'') : '考试倒计时'+(max>0?' · 剩余 '+(max-used)+' 次':'');
+      else if (d.i18nTemplate === 'assessment-pass-score') next=en ? 'Passing score: '+n+'%' : '通过线 '+n+'%';
       else if (d.i18nTemplate === 'pass-line') next=en ? 'Passing score: '+points : '通过线 '+points+' 分';
       else if (d.i18nTemplate === 'grading-source') {
         next=d.ai==='1' ? (en ? 'Graded by '+(d.provider || 'AI') : '由 '+(d.provider || '大模型')+' 自动批阅') : (d.exam==='1' ? (en ? 'Graded on the server (written answers may use simulated grading)' : '服务端批阅（问答题可能使用模拟评分）') : (en ? 'Simulated grading. Configure an AI provider for AI grading.' : '本地模拟批阅，配置任一大模型 key 后可真实 AI 批阅'));
