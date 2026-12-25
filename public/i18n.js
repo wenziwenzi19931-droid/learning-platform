@@ -176,6 +176,13 @@
     '如：A002':'For example: A002', '一般与工号保持一致':'Usually the same as the employee ID',
     '管理员本人就是一份学员档案：前台学习、排行榜、学习地图匹配都使用这个工号和组织信息。':'The administrator also has a learner profile. Learning, leaderboards, and map matching use this employee ID and organization details.',
     '当前登录账号':'Current account', '管理员本人即学员':'Administrators also have learner profiles',
+    '思考中…':'Thinking…', '🎨 正在生成图片…':'🎨 Generating image…',
+    '🎨 正在用火山文生图绘制…（约十几秒）':'🎨 Generating image…',
+    '没有生成图片，换个描述再试～':'No image was generated. Try a different description.',
+    '(无回答)':'(No response)', '出错了：':'Error: ', '生成失败：':'Generation failed: ',
+    '这是为你生成的图片：':'Here is the generated image:',
+    'AI 生成图':'AI-generated image',
+    '🔔 这个问题资料里暂时没覆盖，我已帮你转给带教导师/管理员补充啦～回头可在左侧「我的提问」看答复。':'🔔 This question is not covered by the materials yet. It has been sent to an instructor or administrator for follow-up.',
     '设为首页精品课程（16:9 卡片）':'Feature on the home page (16:9 card)'
   };
   window.lpHasPhrase = function (s) { return Object.prototype.hasOwnProperty.call(phrases, s); };
@@ -247,6 +254,7 @@
     document.querySelectorAll('[data-i18n-navigation]').forEach(el => { const next=window.lpTranslateNavigation(el.dataset.i18nNavigation); if(el.textContent!==next)el.textContent=next; });
     document.querySelectorAll('[data-i18n-phrase]').forEach(el => { const source=el.dataset.i18nPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.textContent !== next) el.textContent=next; });
     document.querySelectorAll('[data-i18n-title-phrase]').forEach(el => { const source=el.dataset.i18nTitlePhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.title !== next) el.title=next; });
+    document.querySelectorAll('[data-i18n-alt-phrase]').forEach(el => { const source=el.dataset.i18nAltPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.alt !== next) el.alt=next; });
     document.querySelectorAll('[data-i18n-placeholder-phrase]').forEach(el => { const source=el.dataset.i18nPlaceholderPhrase; const next=language === 'en' ? phrases[source] || source : source; if (el.placeholder !== next) el.placeholder=next; });
   }
   document.querySelectorAll('[data-language-switch]').forEach(el => el.addEventListener('click', () => {

@@ -2393,16 +2393,16 @@ function nowDate(){return new Date().toLocaleDateString("zh-CN")}
 function dateISO(){return new Date().toISOString().slice(0,10)}
 function dateVal(v){return String(v||dateISO()).replace(/\//g,"-")}
 
-var TOKEN=localStorage.getItem("learning_platform_token")||"";
+var TOKEN=localStorage.getItem("learning_platform_token")||"",aiSessionEpoch=0;
 var DB={users:[],materials:[],quizzes:[],packages:[],maps:[],submissions:[],progress:[],materialProgress:[],notes:[],wrongs:[],exams:[],certificates:[],auditLogs:[],questions:[],drills:[],projects:[],marketItems:[],marketJobs:[],taskReports:[],badgeDefs:[],levelDefs:[],tower:null,growth:null,leaderboard:[],activityFeed:[],dashboard:null,storage:null,aiProviders:[],aiDefaultProvider:"deepseek"};
 var DRILL_CATS=["售前","售后"];
 var DRILL_PRODUCTS=["桌布","沙发垫","地垫","门帘","飘窗垫","贴饰"];
 function api(method,url,body){
- var opt={method:method,headers:{},credentials:"same-origin"};
- if(TOKEN)opt.headers["Authorization"]="Bearer "+TOKEN;
+ var opt={method:method,headers:{},credentials:"same-origin"},requestToken=TOKEN,requestEpoch=aiSessionEpoch;
+ if(requestToken)opt.headers["Authorization"]="Bearer "+requestToken;
  if(body!==undefined){opt.headers["Content-Type"]="application/json";opt.body=JSON.stringify(body)}
  return fetch(url,opt).then(function(r){
-  if(r.status===401&&url!=="/api/login"){doLogout();throw new Error(lpTranslate("登录已过期，请重新登录"))}
+  if(r.status===401&&url!=="/api/login"){if(requestToken&&TOKEN===requestToken&&requestEpoch===aiSessionEpoch)doLogout();throw new Error(lpTranslate("登录已过期，请重新登录"))}
   return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||("请求失败 "+r.status));return j})
  })
 }
@@ -2533,7 +2533,7 @@ function applyMeProfile(){
  if(shown&&shown.avatarUrl){av.textContent="";av.style.backgroundImage="url('"+shown.avatarUrl+"')";av.style.backgroundSize="cover";av.style.backgroundPosition="center"}
  else{av.style.backgroundImage="";av.textContent=actingRole()==="student"?(arch.avatar||displayName(shown).slice(-1)):displayName(shown).slice(-2);av.style.background="#f8c53a";av.style.color="#1a1400"}
 }
-function doLogout(){try{api("POST","/api/logout",{}).catch(function(){})}catch(e){}me=null;acting="staff";view={name:"home"};TOKEN="";localStorage.removeItem("learning_platform_token");document.body.classList.remove("staff-mode","student-mode");$("#app").style.display="none";$("#login").style.display="flex";$("#li-pwd").value="";$("#li-err").textContent="";var f=$("#aiFab");if(f)f.classList.add("hide");var d=$("#aiDock");if(d)d.classList.add("hide")}
+function doLogout(){try{api("POST","/api/logout",{}).catch(function(){})}catch(e){}aiSessionEpoch++;if(typeof aiDockHist!=="undefined")aiDockHist=[];if(typeof aiDockBusy!=="undefined")aiDockBusy=false;if(typeof aiState!=="undefined"&&aiState){aiState.history=[];aiState.sel={};aiState.filter={q:"",board:"全部",onlySel:false};aiState.busy=false}if(typeof aiStudio!=="undefined"&&aiStudio){aiStudio.type="mindmap";aiStudio.data=null;aiStudio.provider=null;aiStudio.cardImg=""}var dockInput=$("#aiDockQ"),mainInput=$("#ai-q"),dockMessages=$("#aiDockMsgs"),mainMessages=$("#ai-msgs"),studioBody=$("#studioBody"),dockSend=$("#aiDockSend");if(dockInput)dockInput.value="";if(mainInput)mainInput.value="";if(dockMessages)dockMessages.textContent="";if(mainMessages)mainMessages.textContent="";if(studioBody)studioBody.textContent="";if(dockSend)dockSend.disabled=false;me=null;acting="staff";view={name:"home"};TOKEN="";localStorage.removeItem("learning_platform_token");document.body.classList.remove("staff-mode","student-mode");$("#app").style.display="none";$("#login").style.display="flex";$("#li-pwd").value="";$("#li-err").textContent="";var f=$("#aiFab");if(f)f.classList.add("hide");var d=$("#aiDock");if(d)d.classList.add("hide")}
 function showChangePassword(){
  modal(me.mustChangePwd?"首次登录请修改密码":"修改密码",
   field("当前密码",'<input id="old-pwd" type="password" placeholder="请输入当前密码">')+
@@ -2598,20 +2598,19 @@ $("#goHome").addEventListener("click",function(){view={name:"home"};renderSide()
 function fmtDur(sec){sec=Math.max(0,Math.round(sec||0));var h=Math.floor(sec/3600),mm=Math.floor((sec%3600)/60);return h>0?(h+" 小时 "+mm+" 分"):(mm+" 分钟")}
 setInterval(function(){if(me&&document.visibilityState==="visible"){api("POST","/api/heartbeat",{seconds:60}).then(function(r){if(me)me.usageSeconds=r.usageSeconds;if(DB.growth)DB.growth.usageSeconds=r.usageSeconds}).catch(function(){})}},60000);
 /* 全局 AI 浮窗（通用问答，不依赖知识库） */
-var aiDockHist=[];
+var aiDockHist=[],aiDockBusy=false;
+function chatHistoryForModel(list){return list.filter(function(h){return !h.system&&!h.img&&typeof h.content==="string"}).map(function(h){return {role:h.role,content:h.content}})}
+function aiBubble(h){var body=h.uiPhrase?lpPhraseSpan(h.uiPhrase):(h.prefix?lpPhraseSpan(h.prefix):"")+eH(h.content||"").replace(/\n/g,"<br>");if(h.img)body=(h.caption?lpPhraseSpan(h.caption):"")+'<img src="'+eA(h.img)+'" style="max-width:100%;border-radius:10px;display:block" data-i18n-alt-phrase="AI 生成图" alt="AI 生成图">';return '<div class="ai-bubble '+(h.role==="user"?"u":"a")+'">'+body+'</div>'}
+function setAiDockBusy(busy){aiDockBusy=busy;var button=$("#aiDockSend");if(button)button.disabled=busy}
 function aiDockRender(){var box=$("#aiDockMsgs");if(!box)return;
  if(!aiDockHist.length){box.innerHTML='<div class="ai-empty"><span data-i18n-phrase="你好呀～我是AI 助手 🤖">你好呀～我是AI 助手 🤖</span><br><span data-i18n-phrase="有任何问题直接问我，我帮你解答。">有任何问题直接问我，我帮你解答。</span><br><span style="font-size:12px" data-i18n-code=lp415>想针对某份资料精准提问，可去左侧「AI 助手」勾选资料。</span></div>';return}
- box.innerHTML=aiDockHist.map(function(h){if(h.img)return '<div class="ai-bubble a"><img src="'+eA(h.img)+'" style="max-width:100%;border-radius:10px;display:block"></div>';return '<div class="ai-bubble '+(h.role==="user"?"u":"a")+'">'+eH(h.content).replace(/\n/g,"<br>")+'</div>'}).join("");box.scrollTop=box.scrollHeight}
+ box.innerHTML=aiDockHist.map(aiBubble).join("");box.scrollTop=box.scrollHeight}
 function aiImgIntent(q){return /画(一张|一幅|个|张|幅|图)|生成.{0,6}(图片|图像|海报|配图|插画|示意图|知识卡片图)|图片形式|图形式|做成(一张)?图片|做成图|配图|海报|插画|来张图|出一张图|生成一张/.test(q)}
-function aiDockSend(){var inp=$("#aiDockQ");if(!inp)return;var q=(inp.value||"").trim();if(!q)return;inp.value="";
- var prov=(typeof aiState!=="undefined"&&aiState.provider)||(DB&&DB.aiDefaultProvider)||"deepseek";
- if(aiImgIntent(q)){
-  aiDockHist.push({role:"user",content:"🎨 "+q});aiDockHist.push({role:"assistant",content:"🎨 正在生成图片…"});aiDockRender();
-  api("POST","/api/ai-image",{prompt:q+"，清晰美观、卡通/扁平插画风",save:false,size:"1024x1024"}).then(function(r){aiDockHist.pop();if(r.note){aiDockHist.push({role:"assistant",content:r.note})}else if(r.url){aiDockHist.push({role:"assistant",img:r.url})}else{aiDockHist.push({role:"assistant",content:"没有生成图片，换个描述再试～"})}aiDockRender()}).catch(function(e){aiDockHist.pop();aiDockHist.push({role:"assistant",content:"生成失败："+e.message});aiDockRender()});
-  return;
- }
- aiDockHist.push({role:"user",content:q});aiDockHist.push({role:"assistant",content:"思考中…"});aiDockRender();
- api("POST","/api/ai-chat",{materialIds:[],question:q,history:aiDockHist.filter(function(h){return h.content!=="思考中…"}).slice(0,-1),provider:prov}).then(function(r){aiDockHist.pop();aiDockHist.push({role:"assistant",content:r.answer||"(无回答)"});aiDockRender()}).catch(function(e){aiDockHist.pop();aiDockHist.push({role:"assistant",content:"出错了："+e.message});aiDockRender()})}
+function aiDockSend(){var inp=$("#aiDockQ");if(!inp||aiDockBusy)return;var q=(inp.value||"").trim();if(!q)return;inp.value="";
+ var epoch=aiSessionEpoch,prov=(typeof aiState!=="undefined"&&aiState.provider)||(DB&&DB.aiDefaultProvider)||"deepseek",history=chatHistoryForModel(aiDockHist),imageRequest=aiImgIntent(q);
+ aiDockHist.push({role:"user",content:(imageRequest?"🎨 ":"")+q});var pending={role:"assistant",uiPhrase:imageRequest?"🎨 正在生成图片…":"思考中…",system:true};aiDockHist.push(pending);setAiDockBusy(true);aiDockRender();
+ var req=imageRequest?api("POST","/api/ai-image",{prompt:q+"，清晰美观、卡通/扁平插画风",save:false,size:"1024x1024"}):api("POST","/api/ai-chat",{materialIds:[],question:q,history:history,provider:prov});
+ req.then(function(r){if(epoch!==aiSessionEpoch)return;var i=aiDockHist.indexOf(pending);if(i>=0)aiDockHist.splice(i,1);if(imageRequest){if(r.note)aiDockHist.push({role:"assistant",content:r.note});else if(r.url)aiDockHist.push({role:"assistant",img:r.url});else aiDockHist.push({role:"assistant",uiPhrase:"没有生成图片，换个描述再试～",system:true})}else if(r.answer)aiDockHist.push({role:"assistant",content:r.answer});else aiDockHist.push({role:"assistant",uiPhrase:"(无回答)",system:true});aiDockRender()}).catch(function(e){if(epoch!==aiSessionEpoch)return;var i=aiDockHist.indexOf(pending);if(i>=0)aiDockHist.splice(i,1);aiDockHist.push({role:"assistant",prefix:imageRequest?"生成失败：":"出错了：",content:e.message||"",system:true});aiDockRender()}).finally(function(){if(epoch===aiSessionEpoch)setAiDockBusy(false)})}
 (function bindAiDock(){var fab=$("#aiFab"),dock=$("#aiDock");if(!fab||!dock)return;
  fab.addEventListener("click",function(){var willOpen=dock.classList.contains("hide");dock.classList.toggle("hide",!willOpen);if(willOpen){aiDockRender();setTimeout(function(){var i=$("#aiDockQ");if(i)i.focus()},60)}});
  $("#aiDockClose").addEventListener("click",function(){dock.classList.add("hide")});
@@ -2692,9 +2691,8 @@ function bindModelPicker(root){
   });
  });
 }
-function aiBubble(role,content){return '<div class="ai-bubble '+(role==="user"?"u":"a")+'">'+eH(content).replace(/\n/g,"<br>")+'</div>'}
 /* ===== 知识输出端口（NotebookLM 风）===== */
-var aiStudio={type:"mindmap",data:null,provider:null};
+var aiStudio={type:"mindmap",data:null,provider:null,requestSeq:0};
 function mmNode(node,depth){if(!node)return"";var kids=(node.children||[]).map(function(c){return mmNode(c,depth+1)}).join("");var dc="mm-d"+Math.min(depth,4);return '<li><span class="mm-n '+dc+'">'+eH(node.title||node.name||"")+'</span>'+(kids?'<ul>'+kids+'</ul>':'')+'</li>'}
 function renderMindmap(d){if(!d)return'<div class="ai-empty" data-i18n-code=lp10>未生成内容</div>';
  var branches=(d.children||[]).map(function(c,i){var kids=(c.children||[]).map(function(g){return mmNode(g,2)}).join("");return '<li class="mmc-'+(i%6)+'"><span class="mm-n mm-d1">'+eH(c.title||c.name||"")+'</span>'+(kids?'<ul>'+kids+'</ul>':'')+'</li>'}).join("");
@@ -2704,9 +2702,9 @@ var KC_ICON_MAP=[[/概念|定义|是什么|基础|入门|认识/,"📘"],[/流�
 var KC_ICON_FALLBACK=["💡","🔑","🌟","🚀","🧩","📌","🔍","🎨","🏷️","📍"];
 function kcIconFor(c,i){var hay=((c&&c.title||"")+" "+((c&&(c.points||c.content)||[]).join(" "))).toString();for(var k=0;k<KC_ICON_MAP.length;k++){if(KC_ICON_MAP[k][0].test(hay))return KC_ICON_MAP[k][1]}return KC_ICON_FALLBACK[i%KC_ICON_FALLBACK.length]}
 function renderCards(arr){if(!arr||!arr.length)return'<div class="ai-empty" data-i18n-code=lp10>未生成内容</div>';return '<div class="kc-illus" id="kc-illus"><div class="kc-illus-load" data-i18n-code=lp38>🎨 正在生成知识图（卡通）…</div></div><div class="kcards">'+arr.map(function(c,i){return '<div class="kcard" data-kc="'+i+'" title="点击放大/下载"><div class="kcard-t"><span class="kcard-ico">'+kcIconFor(c,i)+'</span>'+eH(c.title||("知识点 "+(i+1)))+'</div><ul>'+((c.points||c.content||[])).map(function(p){return '<li>'+eH(typeof p==="string"?p:JSON.stringify(p))+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>'}
-function genCardImage(arr){aiStudio.cardImg="";var box=$("#kc-illus");if(!box)return;var topic=(arr||[]).slice(0,5).map(function(c){return c.title||""}).filter(Boolean).join("、")||"知识要点";
+function genCardImage(arr){aiStudio.cardImg="";var box=$("#kc-illus"),epoch=aiSessionEpoch;if(!box)return;var topic=(arr||[]).slice(0,5).map(function(c){return c.title||""}).filter(Boolean).join("、")||"知识要点";
  var prompt='一张卡通风格的知识图解/信息图，主题：'+topic+'，扁平插画、清新配色、图标化表达、简洁，适合做学习卡片的配图';
- api("POST","/api/ai-image",{prompt:prompt,save:false,size:"1024x1024"}).then(function(r){var b=$("#kc-illus");if(!b)return;if(r.url){aiStudio.cardImg=r.url;b.innerHTML='<img src="'+eA(r.url)+'" alt="知识图" style="width:100%;border-radius:12px;display:block">'}else{b.style.display="none"}}).catch(function(){var b=$("#kc-illus");if(b)b.style.display="none"})}
+ api("POST","/api/ai-image",{prompt:prompt,save:false,size:"1024x1024"}).then(function(r){if(epoch!==aiSessionEpoch||aiStudio.type!=="cards"||aiStudio.data!==arr)return;var b=$("#kc-illus");if(!b)return;if(r.url){aiStudio.cardImg=r.url;b.innerHTML='<img src="'+eA(r.url)+'" alt="知识图" style="width:100%;border-radius:12px;display:block">'}else{b.style.display="none"}}).catch(function(){if(epoch!==aiSessionEpoch||aiStudio.type!=="cards"||aiStudio.data!==arr)return;var b=$("#kc-illus");if(b)b.style.display="none"})}
 function renderQA(arr){if(!arr||!arr.length)return'<div class="ai-empty" data-i18n-code=lp10>未生成内容</div>';return '<div class="qacards">'+arr.map(function(c,i){return '<div class="qa-card"><div class="qa-inner"><div class="qa-face qa-front"><span class="qa-tag">问题 '+(i+1)+'</span><div class="qa-text">'+eH(c.q||c.question||"")+'</div><span class="qa-hint" data-i18n-code=lp39>👆 点击翻转看答案</span></div><div class="qa-face qa-back"><span class="qa-tag" data-i18n-code=lp40>答案</span><div class="qa-text">'+eH(c.a||c.answer||"")+'</div></div></div></div>'}).join("")+'</div>'}
 function studioPaint(){var body=$("#studioBody");if(!body)return;var d=aiStudio.data;if(!d){body.innerHTML='';return}body.innerHTML=aiStudio.type==="mindmap"?renderMindmap(d):(aiStudio.type==="cards"?renderCards(d):renderQA(d))}
 function mmMarkdown(d){var out=[];(function walk(n,depth){if(!n)return;out.push(depth===0?("# "+(n.title||n.name||"思维导图")):(Array(depth).join("  ")+"- "+(n.title||n.name||"")));(n.children||[]).forEach(function(c){walk(c,depth+1)})})(d,0);return out.join("\n")}
@@ -2718,7 +2716,7 @@ function downloadBlob(filename,content,mime){try{var b=new Blob([content],{type:
 function openKCard(card){if(!card)return;var illus=aiStudio.cardImg||"";var body='<div class="kc-big">'+(illus?'<img src="'+eA(illus)+'" style="width:100%;border-radius:12px;margin-bottom:14px">':'')+'<h3 style="font-size:22px;margin:0 0 12px;display:flex;align-items:center;gap:10px"><span class="kcard-ico" style="width:38px;height:38px;font-size:22px">'+kcIconFor(card,0)+'</span>'+eH(card.title||"知识点")+'</h3><ul style="line-height:2;font-size:16px;padding-left:22px">'+((card.points||card.content||[]).map(function(p){return '<li>'+eH(typeof p==="string"?p:JSON.stringify(p))+'</li>'}).join(""))+'</ul></div><div style="text-align:right;margin-top:16px"><button class="btn brand" id="kc-dl" data-i18n-code=lp41>⬇ 下载这张卡片</button></div>';modalWide(card.title||"知识卡片",body,null,"关闭");setTimeout(function(){var b=$("#kc-dl");if(b)b.addEventListener("click",function(){downloadBlob("知识卡片_"+(card.title||nowDate())+".html",cardsHtmlDoc([card],illus),"text/html;charset=utf-8")})},0)}
 function studioDownload(){var d=aiStudio.data;if(!d){toast("请先生成内容");return}var ts=nowDate();if(aiStudio.type==="mindmap")downloadBlob("思维导图_"+ts+".opml",mmOpml(d),"text/x-opml;charset=utf-8");else if(aiStudio.type==="cards")downloadBlob("知识卡片_"+ts+".html",cardsHtmlDoc(d,aiStudio.cardImg),"text/html;charset=utf-8");else downloadBlob("问答卡片_"+ts+".html",qaHtmlDoc(d),"text/html;charset=utf-8")}
 function aiAssistant(m){
- var msgs=aiState.history.map(function(h){return aiBubble(h.role,h.content)}).join("");
+ var msgs=aiState.history.map(aiBubble).join("");
  var boardOpts=["全部"].concat(BOARDS).map(function(b){return '<option value="'+eA(b)+'"'+(b==="全部"?' data-i18n-phrase="全部"':'')+(b===aiState.filter.board?" selected":"")+'>'+eH(b)+'</option>'}).join("");
  m.innerHTML='<div class="page-h"><h2>🤖 <span data-i18n-code=lp189>AI 助手</span></h2><p><span data-i18n-phrase="勾选资料可做精准问答，也可以不勾选直接通用提问。">勾选资料可做精准问答，也可以不勾选直接通用提问。</span>'+(window.AI_ENABLED?'':'<b style="color:#e0900f" data-i18n-code=lp42> 当前未配置大模型 key，为模拟回答</b>')+'</p></div>'+
   '<div class="ai-wrap"><div class="ai-side">'+
@@ -2733,6 +2731,8 @@ function aiAssistant(m){
     '<div class="ai-studio-body" id="studioBody"></div></div>'+
   '</div>';
   bindModelPicker(m);
+  function setBusy(busy){aiState.busy=busy;var send=$("#ai-send"),img=$("#ai-img");if(send)send.disabled=busy;if(img)img.disabled=busy}
+  setBusy(!!aiState.busy);
   function selIds(){return Object.keys(aiState.sel)}
  function paintSelChips(){var box=$("#ai-selchips");if(!box)return;var ids=selIds();
   if(!ids.length){box.innerHTML="";return}
@@ -2757,24 +2757,22 @@ function aiAssistant(m){
  $("#ai-search").addEventListener("input",function(){aiState.filter.q=this.value;paintMats()});
  $("#ai-fboard").addEventListener("change",function(){aiState.filter.board=this.value;paintMats()});
  $("#ai-onlysel").addEventListener("change",function(){aiState.filter.onlySel=this.checked;paintMats()});
- function box(){return $("#ai-msgs")}
- function push(role,content){aiState.history.push({role:role,content:content});var b=box();var em=b.querySelector(".ai-empty");if(em)em.remove();b.insertAdjacentHTML("beforeend",aiBubble(role,content));b.scrollTop=b.scrollHeight;return b.lastChild}
- function pushImg(url,caption){var b=box();var em=b.querySelector(".ai-empty");if(em)em.remove();b.insertAdjacentHTML("beforeend",'<div class="ai-bubble a">'+(caption?'<div style="margin-bottom:6px">'+eH(caption)+'</div>':'')+'<img src="'+eA(url)+'" alt="AI 生成图" style="max-width:100%;border-radius:12px;display:block"></div>');b.scrollTop=b.scrollHeight}
+ function paintMessages(){var b=$("#ai-msgs");if(!b)return;b.innerHTML=aiState.history.map(aiBubble).join("");b.scrollTop=b.scrollHeight}
+ function removePending(pending){var i=aiState.history.indexOf(pending);if(i>=0)aiState.history.splice(i,1)}
  function imgIntent(q){return /画(一张|一幅|个|张|幅|图)|生成.{0,6}(图片|图像|海报|配图|插画|示意图|知识卡片图)|图片形式|图形式|做成(一张)?图片|做成图|配图|海报|插画|来张图|出一张图|生成一张/.test(q)}
- function genChatImage(prompt){if(!prompt){toast("先输入图片描述");return}push("user","🎨 "+prompt);var ph=push("assistant","🎨 正在用火山文生图绘制…（约十几秒）");
-  var ids=selIds(),topic=ids.length?ids.map(function(id){var mt=byId(DB.materials,id);return mt?mt.title:""}).filter(Boolean).join("、"):"";
-  var full=prompt+(topic?('，主题围绕：'+topic):'')+'，清晰美观、卡通/扁平插画风';
-  api("POST","/api/ai-image",{prompt:full,save:false,size:"1024x1024"}).then(function(r){ph.remove();aiState.history.pop();if(r.note){push("assistant",r.note);return}if(!r.url){push("assistant","没有生成图片，换个描述再试～");return}pushImg(r.url,"这是为你生成的图片：")}).catch(function(e){ph.remove();aiState.history.pop();push("assistant","生成失败："+e.message)})}
- function send(){var q=($("#ai-q").value||"").trim();if(!q)return;$("#ai-q").value="";
-  if(imgIntent(q)){genChatImage(q);return}
-  push("user",q);var ph=push("assistant","思考中…");
-  api("POST","/api/ai-chat",{materialIds:selIds(),question:q,history:aiState.history.filter(function(h){return h.content!=="思考中…"}).slice(0,-1),provider:aiState.provider}).then(function(r){ph.remove();aiState.history.pop();push("assistant",r.answer||"(无回答)");if(r.pushed)push("assistant","🔔 这个问题资料里暂时没覆盖，我已帮你转给带教导师/管理员补充啦～回头可在左侧「我的提问」看答复。")}).catch(function(e){ph.remove();aiState.history.pop();push("assistant","出错了："+e.message)})}
+ function startRequest(q,imageRequest){if(aiState.busy)return;var epoch=aiSessionEpoch,history=chatHistoryForModel(aiState.history),ids=selIds();
+  aiState.history.push({role:"user",content:(imageRequest?"🎨 ":"")+q});var pending={role:"assistant",uiPhrase:imageRequest?"🎨 正在用火山文生图绘制…（约十几秒）":"思考中…",system:true};aiState.history.push(pending);setBusy(true);paintMessages();
+  var topic=ids.length?ids.map(function(id){var mt=byId(DB.materials,id);return mt?mt.title:""}).filter(Boolean).join("、"):"";
+  var req=imageRequest?api("POST","/api/ai-image",{prompt:q+(topic?('，主题围绕：'+topic):'')+'，清晰美观、卡通/扁平插画风',save:false,size:"1024x1024"}):api("POST","/api/ai-chat",{materialIds:ids,question:q,history:history,provider:aiState.provider});
+  req.then(function(r){if(epoch!==aiSessionEpoch)return;removePending(pending);if(imageRequest){if(r.note)aiState.history.push({role:"assistant",content:r.note});else if(r.url)aiState.history.push({role:"assistant",img:r.url,caption:"这是为你生成的图片："});else aiState.history.push({role:"assistant",uiPhrase:"没有生成图片，换个描述再试～",system:true})}else{if(r.answer)aiState.history.push({role:"assistant",content:r.answer});else aiState.history.push({role:"assistant",uiPhrase:"(无回答)",system:true});if(r.pushed)aiState.history.push({role:"assistant",uiPhrase:"🔔 这个问题资料里暂时没覆盖，我已帮你转给带教导师/管理员补充啦～回头可在左侧「我的提问」看答复。",system:true})}paintMessages()}).catch(function(e){if(epoch!==aiSessionEpoch)return;removePending(pending);aiState.history.push({role:"assistant",prefix:imageRequest?"生成失败：":"出错了：",content:e.message||"",system:true});paintMessages()}).finally(function(){if(epoch===aiSessionEpoch)setBusy(false)})
+ }
+ function send(){if(aiState.busy)return;var inp=$("#ai-q"),q=(inp.value||"").trim();if(!q)return;inp.value="";startRequest(q,imgIntent(q))}
  $("#ai-send").addEventListener("click",send);
- $("#ai-img").addEventListener("click",function(){var q=($("#ai-q").value||"").trim();$("#ai-q").value="";genChatImage(q)});
+ $("#ai-img").addEventListener("click",function(){if(aiState.busy)return;var q=($("#ai-q").value||"").trim();if(!q){toast("先输入图片描述");return}$("#ai-q").value="";startRequest(q,true)});
  $("#ai-q").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
  // 知识输出端口
- function studioGen(){if(!selIds().length){toast("请先勾选左侧资料");return}var body=$("#studioBody");body.innerHTML='<div class="ai-empty" data-i18n-code=lp51>正在基于资料生成…</div>';api("POST","/api/ai-studio",{materialIds:selIds(),type:aiStudio.type,count:8,provider:aiState.provider}).then(function(r){if(r.note){body.innerHTML='<div class="ai-empty">'+eH(r.note)+'</div>';return}if(!r.data){body.innerHTML='<div class="ai-empty" data-i18n-code=lp52>AI 返回内容无法解析，换份资料或重试。</div>';return}aiStudio.data=r.data;aiStudio.provider=r.provider;studioPaint();if(aiStudio.type==="cards")genCardImage(r.data)}).catch(function(e){body.innerHTML='<div class="ai-empty">生成失败：'+eH(e.message)+'</div>'})}
- [].forEach.call(m.querySelectorAll("[data-studio]"),function(b){b.addEventListener("click",function(){[].forEach.call(m.querySelectorAll("[data-studio]"),function(x){x.classList.toggle("on",x===b)});aiStudio.type=b.getAttribute("data-studio");aiStudio.data=null;studioPaint()})});
+ function studioGen(){if(!selIds().length){toast("请先勾选左侧资料");return}var body=$("#studioBody"),epoch=aiSessionEpoch,requestType=aiStudio.type,seq=++aiStudio.requestSeq;body.innerHTML='<div class="ai-empty" data-i18n-code=lp51>正在基于资料生成…</div>';api("POST","/api/ai-studio",{materialIds:selIds(),type:requestType,count:8,provider:aiState.provider}).then(function(r){if(epoch!==aiSessionEpoch||aiStudio.type!==requestType||aiStudio.requestSeq!==seq)return;if(r.note){if(body.isConnected)body.innerHTML='<div class="ai-empty">'+eH(r.note)+'</div>';return}if(!r.data){if(body.isConnected)body.innerHTML='<div class="ai-empty" data-i18n-code=lp52>AI 返回内容无法解析，换份资料或重试。</div>';return}aiStudio.data=r.data;aiStudio.provider=r.provider;studioPaint();if(requestType==="cards")genCardImage(r.data)}).catch(function(e){if(epoch!==aiSessionEpoch||aiStudio.type!==requestType||aiStudio.requestSeq!==seq||!body.isConnected)return;body.innerHTML='<div class="ai-empty"><span data-i18n-phrase="生成失败：">生成失败：</span>'+eH(e.message)+'</div>'})}
+ [].forEach.call(m.querySelectorAll("[data-studio]"),function(b){b.addEventListener("click",function(){[].forEach.call(m.querySelectorAll("[data-studio]"),function(x){x.classList.toggle("on",x===b)});aiStudio.requestSeq++;aiStudio.type=b.getAttribute("data-studio");aiStudio.data=null;studioPaint()})});
  $("#studioGen").addEventListener("click",studioGen);
  $("#studioDl").addEventListener("click",studioDownload);
  $("#studioBody").addEventListener("click",function(e){var t=e.target;while(t&&t!==this){if(t.classList&&t.classList.contains("qa-card")){t.classList.toggle("flipped");break}if(t.classList&&t.classList.contains("kcard")){var i=+t.getAttribute("data-kc");if(aiStudio.data&&aiStudio.data[i])openKCard(aiStudio.data[i]);break}t=t.parentNode}});
