@@ -2403,7 +2403,7 @@ function api(method,url,body){
  if(body!==undefined){opt.headers["Content-Type"]="application/json";opt.body=JSON.stringify(body)}
  return fetch(url,opt).then(function(r){
   if(r.status===401&&url!=="/api/login"){if(requestToken&&TOKEN===requestToken&&requestEpoch===aiSessionEpoch)doLogout();throw new Error(lpTranslate("登录已过期，请重新登录"))}
-  return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||("请求失败 "+r.status));return j})
+  return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error?lpTranslate(j.error):lpTranslate("请求失败")+" "+r.status);return j})
  })
 }
 function save(){/* 持久化改为按动作调用后端 API */}
@@ -2533,7 +2533,7 @@ function applyMeProfile(){
  if(shown&&shown.avatarUrl){av.textContent="";av.style.backgroundImage="url('"+shown.avatarUrl+"')";av.style.backgroundSize="cover";av.style.backgroundPosition="center"}
  else{av.style.backgroundImage="";av.textContent=actingRole()==="student"?(arch.avatar||displayName(shown).slice(-1)):displayName(shown).slice(-2);av.style.background="#f8c53a";av.style.color="#1a1400"}
 }
-function doLogout(){try{api("POST","/api/logout",{}).catch(function(){})}catch(e){}aiSessionEpoch++;if(typeof aiDockHist!=="undefined")aiDockHist=[];if(typeof aiDockBusy!=="undefined")aiDockBusy=false;if(typeof aiState!=="undefined"&&aiState){aiState.history=[];aiState.sel={};aiState.filter={q:"",board:"全部",onlySel:false};aiState.busy=false}if(typeof aiStudio!=="undefined"&&aiStudio){aiStudio.type="mindmap";aiStudio.data=null;aiStudio.provider=null;aiStudio.cardImg=""}var dockInput=$("#aiDockQ"),mainInput=$("#ai-q"),dockMessages=$("#aiDockMsgs"),mainMessages=$("#ai-msgs"),studioBody=$("#studioBody"),dockSend=$("#aiDockSend");if(dockInput)dockInput.value="";if(mainInput)mainInput.value="";if(dockMessages)dockMessages.textContent="";if(mainMessages)mainMessages.textContent="";if(studioBody)studioBody.textContent="";if(dockSend)dockSend.disabled=false;me=null;acting="staff";view={name:"home"};TOKEN="";localStorage.removeItem("learning_platform_token");document.body.classList.remove("staff-mode","student-mode");$("#app").style.display="none";$("#login").style.display="flex";$("#li-pwd").value="";$("#li-err").textContent="";var f=$("#aiFab");if(f)f.classList.add("hide");var d=$("#aiDock");if(d)d.classList.add("hide")}
+function doLogout(){try{api("POST","/api/logout",{}).catch(function(){})}catch(e){}aiSessionEpoch++;clearLearningMapAutosaves();$("#logout").disabled=false;if(typeof aiDockHist!=="undefined")aiDockHist=[];if(typeof aiDockBusy!=="undefined")aiDockBusy=false;if(typeof aiState!=="undefined"&&aiState){aiState.history=[];aiState.sel={};aiState.filter={q:"",board:"全部",onlySel:false};aiState.busy=false}if(typeof aiStudio!=="undefined"&&aiStudio){aiStudio.type="mindmap";aiStudio.data=null;aiStudio.provider=null;aiStudio.cardImg=""}var dockInput=$("#aiDockQ"),mainInput=$("#ai-q"),dockMessages=$("#aiDockMsgs"),mainMessages=$("#ai-msgs"),studioBody=$("#studioBody"),dockSend=$("#aiDockSend");if(dockInput)dockInput.value="";if(mainInput)mainInput.value="";if(dockMessages)dockMessages.textContent="";if(mainMessages)mainMessages.textContent="";if(studioBody)studioBody.textContent="";if(dockSend)dockSend.disabled=false;me=null;acting="staff";view={name:"home"};TOKEN="";localStorage.removeItem("learning_platform_token");document.body.classList.remove("staff-mode","student-mode");$("#app").style.display="none";$("#login").style.display="flex";$("#li-pwd").value="";$("#li-err").textContent="";var f=$("#aiFab");if(f)f.classList.add("hide");var d=$("#aiDock");if(d)d.classList.add("hide")}
 function showChangePassword(){
  modal(me.mustChangePwd?"首次登录请修改密码":"修改密码",
   field("当前密码",'<input id="old-pwd" type="password" placeholder="请输入当前密码">')+
@@ -2590,7 +2590,7 @@ $("#li-acct").addEventListener("keydown",function(e){if(e.key==="Enter")$("#li-p
  var ml=$("#li-mail");if(ml)ml.addEventListener("click",function(){toast("该登录方式即将开放")});
  var lv=$("#loginVideo");if(lv){var p=lv.play();if(p&&p.catch)p.catch(function(){})}
 })();
-$("#logout").addEventListener("click",doLogout);
+$("#logout").addEventListener("click",function(){var b=this,epoch=aiSessionEpoch;b.disabled=true;Promise.all(Object.keys(learningMapAutosaves).map(function(id){return learningMapAutosaves[id].flush()})).then(function(results){if(epoch!==aiSessionEpoch)return;b.disabled=false;if(results.every(Boolean)||confirm(lpTranslate("学习地图尚未保存，退出将丢失未保存的修改。仍要退出吗？")))doLogout()})});
 $("#pwdBtn").addEventListener("click",function(){if(me)showChangePassword()});
 $("#roleSwitch").addEventListener("click",function(){acting=(acting==="student")?"staff":"student";view={name:"home"};applyMeProfile();renderSide();render();toast(acting==="student"?"\u5df2\u5207\u6362\u5230\u5b66\u5458\u89c6\u89d2":"\u5df2\u8fd4\u56de\u7ba1\u7406\u7aef")});
 $("#goHome").addEventListener("click",function(){view={name:"home"};renderSide();render()});
@@ -4141,7 +4141,7 @@ function adminLearning(m){
 function adminLearningMaps(m){
  m.innerHTML='<div class="page-h"><h2>🗺️ <span data-i18n-code=lp200>学习地图设计</span></h2><p data-i18n-code=lp468>按部门和职业设计阶段化学习路径，每阶段可配置 N 天，每天设学习目标、通过标准、任务清单和具体课件/试卷。</p></div>'+
    '<div class="toolbar"><div class="spacer"></div><button class="btn brand" id="lmAdd" data-i18n-code=lp124>+ 新建学习地图</button></div><div class="rows" id="lmRows"></div>';
-$("#lmAdd").addEventListener("click",function(){var id="lm"+Math.random().toString(36).slice(2,8);var lm={id:id,name:"新人成长路径",department:"运营",subDepartment:"",chapterName:"新人成长路径",career:"",jobLevel:"",targetScope:{departments:["运营"],subDepartments:[],careers:[],jobLevels:[]},desc:"",published:false,stages:[]};DB.learningMaps=DB.learningMaps||[];DB.learningMaps.unshift(lm);apiUpsert("learningMaps",lm);view={name:"learnmapedit",id:id};renderSide();render()});
+$("#lmAdd").addEventListener("click",function(){var b=this,epoch=aiSessionEpoch,id="lm"+Math.random().toString(36).slice(2,8);var lm={id:id,name:"新人成长路径",department:"运营",subDepartment:"",chapterName:"新人成长路径",career:"",jobLevel:"",targetScope:{departments:["运营"],subDepartments:[],careers:[],jobLevels:[]},desc:"",published:false,stages:[]};b.disabled=true;api("PUT","/api/learningMaps/"+encodeURIComponent(id),lm).then(function(saved){if(epoch!==aiSessionEpoch)return;DB.learningMaps=DB.learningMaps||[];DB.learningMaps.unshift(saved);if(view&&view.name==="learnmaps"){view={name:"learnmapedit",id:id};renderSide();render()}}).catch(function(err){if(epoch!==aiSessionEpoch)return;b.disabled=false;toast(lpTranslate("保存失败：")+(err.message||""))})});
  var rows=$("#lmRows");var list=(DB.learningMaps||[]).map(ensureLearningMapIds).slice().sort(function(a,b){return (b.createdAt||"").localeCompare(a.createdAt||"")});
  if(!list.length){rows.innerHTML='<div class="empty" data-i18n-code=lp125>还没有学习地图，点右上角「+ 新建学习地图」开始设计</div>';return}
 rows.innerHTML=list.map(function(lm){var totalDays=(lm.stages||[]).reduce(function(s,st){return s+((st.days||[]).length)},0);
@@ -4149,12 +4149,33 @@ rows.innerHTML=list.map(function(lm){var totalDays=(lm.stages||[]).reduce(functi
   var hit=(DB.users||[]).filter(function(u){return isLearnerUser(u)&&matchesLearningMapScope(lm,u)}).length,chapter=lm.chapterName||lm.name||"未命名章节";
   return '<div class="row"><div class="ic" style="background:#ff7a00">🗺️</div><div class="info"><div class="t">'+eH(lm.name||"未命名学习地图")+'</div><div class="m">'+eH(scopeText)+' · 命中 '+hit+' 人 · 章节 '+eH(chapter)+' · 共 '+((lm.stages||[]).length)+' 阶段 · '+totalDays+' 天 · '+(lm.published?'<span style="color:#1a9d4f" data-i18n-code=lp126>已发布</span>':'<span style="color:#e0900f" data-i18n-code=lp127>未发布</span>')+'</div></div><div class="ops"><button class="btn sm" data-pub="'+lm.id+'">'+(lm.published?'下架':'发布')+'</button><button class="btn sm" data-copy="'+lm.id+'" data-i18n-code=lp6>复制新版</button><button class="btn sm brand" data-ed="'+lm.id+'" data-i18n-code=lp2>编辑</button><button class="btn sm danger" data-del="'+lm.id+'" data-i18n-code=lp1>删除</button></div></div>';
  }).join("");
- [].forEach.call(rows.querySelectorAll("[data-pub]"),function(b){b.addEventListener("click",function(){var lm=ensureLearningMapIds(byId(DB.learningMaps,b.getAttribute("data-pub")));var next=!lm.published;if(next){var err=learningMapPublishError(lm);if(err){toast(err);return}}b.disabled=true;api("PUT","/api/learningMaps/"+encodeURIComponent(lm.id),Object.assign({},lm,{published:next})).then(function(saved){Object.assign(lm,saved);adminLearningMaps(m);toast(lpTranslate(next?"已发布":"已下架"))}).catch(function(err){b.disabled=false;toast(lpTranslate("保存失败：")+err.message)})})});
- [].forEach.call(rows.querySelectorAll("[data-copy]"),function(b){b.addEventListener("click",function(){apiNewVersion("learningMaps",b.getAttribute("data-copy")).then(function(x){if(!x)return;DB.learningMaps.unshift(x);adminLearningMaps(m);toast("已复制为新版草稿")})})});
+ [].forEach.call(rows.querySelectorAll("[data-pub]"),function(b){b.addEventListener("click",function(){var lm=ensureLearningMapIds(byId(DB.learningMaps,b.getAttribute("data-pub"))),epoch=aiSessionEpoch;var next=!lm.published;if(next){var err=learningMapPublishError(lm);if(err){toast(err);return}}b.disabled=true;var pending=learningMapAutosaves[lm.id];(pending?pending.flush():Promise.resolve(true)).then(function(ok){if(!ok||epoch!==aiSessionEpoch){b.disabled=false;return null}return api("PUT","/api/learningMaps/"+encodeURIComponent(lm.id),Object.assign({},lm,{published:next}))}).then(function(saved){if(!saved||epoch!==aiSessionEpoch)return;Object.assign(lm,saved);if(view&&view.name==="learnmaps")adminLearningMaps(m);toast(lpTranslate(next?"已发布":"已下架"))}).catch(function(err){if(epoch!==aiSessionEpoch)return;b.disabled=false;toast(lpTranslate("保存失败：")+err.message)})})});
+ [].forEach.call(rows.querySelectorAll("[data-copy]"),function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-copy"),epoch=aiSessionEpoch,pending=learningMapAutosaves[id];b.disabled=true;(pending?pending.flush():Promise.resolve(true)).then(function(ok){if(!ok||epoch!==aiSessionEpoch){b.disabled=false;return null}return apiNewVersion("learningMaps",id)}).then(function(x){if(!x||epoch!==aiSessionEpoch){b.disabled=false;return}DB.learningMaps.unshift(x);if(view&&view.name==="learnmaps")adminLearningMaps(m);toast("已复制为新版草稿")})})});
  [].forEach.call(rows.querySelectorAll("[data-ed]"),function(b){b.addEventListener("click",function(){view={name:"learnmapedit",id:b.getAttribute("data-ed")};renderSide();render()})});
- [].forEach.call(rows.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-del");confirmForceDelete("该学习地图",function(pw){return apiForceDelete("learningMaps",id,pw).then(function(x){if(!x||!x.ok)return false;DB.learningMaps=DB.learningMaps.filter(function(z){return z.id!==id});adminLearningMaps(m);toast("已删除，并已清除相关学习记录");return true})})});});
+ [].forEach.call(rows.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){var id=b.getAttribute("data-del"),epoch=aiSessionEpoch;confirmForceDelete("该学习地图",function(pw){var pending=learningMapAutosaves[id];return (pending?pending.flush():Promise.resolve(true)).then(function(ok){if(!ok||epoch!==aiSessionEpoch)return null;return apiForceDelete("learningMaps",id,pw)}).then(function(x){if(!x||!x.ok||epoch!==aiSessionEpoch)return false;delete learningMapAutosaves[id];DB.learningMaps=DB.learningMaps.filter(function(z){return z.id!==id});if(view&&view.name==="learnmaps")adminLearningMaps(m);toast("已删除，并已清除相关学习记录");return true})})});});
 }
 
+// Keep one serialized save queue per map and session, including across view changes.
+var learningMapAutosaves=Object.create(null);
+function clearLearningMapAutosaves(){Object.keys(learningMapAutosaves).forEach(function(id){clearTimeout(learningMapAutosaves[id].timer)});learningMapAutosaves=Object.create(null)}
+window.addEventListener("beforeunload",function(event){if(Object.keys(learningMapAutosaves).some(function(id){var s=learningMapAutosaves[id];return s.version>s.savedVersion})){event.preventDefault();event.returnValue=""}});
+function learningMapAutosaveFor(lm){
+ var id=lm.id,state=learningMapAutosaves[id];
+ if(state&&state.epoch===aiSessionEpoch){if(state.record!==lm&&state.version>state.savedVersion)Object.assign(lm,state.record);state.record=lm;return state}
+ state={record:lm,epoch:aiSessionEpoch,version:0,savedVersion:0,timer:null,running:null,failed:false};learningMapAutosaves[id]=state;
+ state.update=function(){if(!view||view.name!=="learnmapedit"||view.id!==id)return;var label=$("#lme-save-label"),retry=$("#lme-save-retry");if(!label||!retry)return;var message=state.running?"正在保存…":state.failed?"保存失败，修改尚未保存":state.version>state.savedVersion?"有未保存的修改":"已保存";setLocalizedPhrase(label,message);retry.hidden=!state.failed;retry.style.display=state.failed?"":"none"};
+ state.flush=function(){
+  clearTimeout(state.timer);state.timer=null;
+  if(state.epoch!==aiSessionEpoch)return Promise.resolve(false);
+  if(state.running)return state.running.then(function(ok){return ok?state.flush():false});
+  if(state.version===state.savedVersion){state.update();return Promise.resolve(true)}
+  var revision=state.version,snapshot=JSON.parse(JSON.stringify(state.record));state.failed=false;
+  state.running=api("PUT","/api/learningMaps/"+encodeURIComponent(id),snapshot).then(function(saved){if(state.epoch!==aiSessionEpoch)return false;state.savedVersion=revision;if(state.version===revision)Object.assign(state.record,saved);return true},function(err){if(state.epoch===aiSessionEpoch){state.failed=true;toast(lpTranslate("保存失败：")+(err.message||""))}return false}).then(function(ok){state.running=null;state.update();return ok});
+  state.update();return state.running.then(function(ok){return ok?state.flush():false});
+ };
+ state.touch=function(){state.version++;state.failed=false;clearTimeout(state.timer);state.timer=setTimeout(function(){state.flush()},800);state.update()};
+ return state;
+}
 function adminLearningMapEdit(m,id){
  var lm=ensureLearningMapIds(byId(DB.learningMaps||[],id));if(!lm){view={name:"learnmaps"};return render()}
  lm.subDepartment=lm.subDepartment||lm.career||"";
@@ -4165,7 +4186,7 @@ function adminLearningMapEdit(m,id){
   lm.targetScope.careers=lm.career?[lm.career]:[];
   lm.targetScope.jobLevels=lm.jobLevel?[lm.jobLevel]:[];
  }
- var saveDeb=null;function save(){if(saveDeb)clearTimeout(saveDeb);saveDeb=setTimeout(function(){apiUpsert("learningMaps",lm);toast("已自动保存")},800)}
+ var saveState=learningMapAutosaveFor(lm);function save(){saveState.touch()}
  function uniq(arr){var out=[];(arr||[]).forEach(function(x){x=String(x||"").trim();if(x&&out.indexOf(x)<0)out.push(x)});return out}
  function scope(){return (ensureLearningMapIds(lm).targetScope)}
  function syncLegacyScope(){var sc=scope();lm.department=(sc.departments&&sc.departments[0])||lm.department||"通用";lm.subDepartment=(sc.subDepartments&&sc.subDepartments[0])||"";lm.career=(sc.careers&&sc.careers[0])||""}
@@ -4189,7 +4210,7 @@ function adminLearningMapEdit(m,id){
   return mokaProjectScopeHtml(lm).replace("按 Moka 组织筛选","按 Moka 组织筛选").replace("将命中人员加入名单","仅保存组织规则");
  }
   function paint(){
-   m.innerHTML='<div class="page-h"><a class="btn sm" id="lmBack" style="margin-bottom:10px" data-i18n-code=lp130>← 返回列表</a><h2>🗺️ '+eH(lm.name||"未命名学习地图")+'</h2><p>'+eH(lm.department||"通用")+' · '+eH(lm.subDepartment||"未设子部门")+' · '+eH(lm.chapterName||"未命名章节")+' · 共 '+((lm.stages||[]).length)+' 阶段</p></div>'+
+   m.innerHTML='<div class="page-h"><a class="btn sm" id="lmBack" style="margin-bottom:10px" data-i18n-code=lp130>← 返回列表</a><h2>🗺️ '+eH(lm.name||"未命名学习地图")+'</h2><p>'+eH(lm.department||"通用")+' · '+eH(lm.subDepartment||"未设子部门")+' · '+eH(lm.chapterName||"未命名章节")+' · 共 '+((lm.stages||[]).length)+' 阶段</p><p id="lme-save-status"><span id="lme-save-label" data-i18n-phrase="已保存">已保存</span> <button type="button" class="btn sm" id="lme-save-retry" data-i18n-phrase="重试保存" hidden>重试保存</button></p></div>'+
     '<div class="lmedit-page">'+
      '<div class="lmedit-card"><h3 data-i18n-code=lp131>📋 基本信息</h3><div class="lmedit-grid">'+
       '<div><label data-i18n-code=lp132>地图名称</label><input id="lme-name" value="'+eA(lm.name||"")+'"></div>'+
@@ -4206,14 +4227,15 @@ function adminLearningMapEdit(m,id){
      ((lm.stages||[]).length===0?'<div class="empty" style="padding:16px" data-i18n-code=lp138>还没有阶段，点上方 ➕ 新增一个阶段</div>':"")+
     '</div></div>';
   // bind basic
-  $("#lmBack").addEventListener("click",function(){view={name:"learnmaps"};renderSide();render()});
+  saveState.update();$("#lme-save-retry").addEventListener("click",function(){saveState.flush()});
+  $("#lmBack").addEventListener("click",function(){var b=this;b.style.pointerEvents="none";saveState.flush().then(function(ok){b.style.pointerEvents="";if(ok&&view&&view.name==="learnmapedit"&&view.id===id){view={name:"learnmaps"};renderSide();render()}})});
    $("#lme-name").addEventListener("input",function(){lm.name=this.value;save()});
    $("#lme-chapter").addEventListener("input",function(){lm.chapterName=this.value;save()});
    $("#lme-level").addEventListener("input",function(){lm.jobLevel=this.value;save()});
   $("#lme-desc").addEventListener("input",function(){lm.desc=this.value;save()});
   bindMokaProjectScope();
   var lmPool=(DB.users||[]).filter(function(u){return isLearnerUser(u)&&!u.isDeleted});
-  var lmDesk=bindDeskWorkbench({prefix:"lm-desk",pool:lmPool,initialIds:((lm.targetScope||{}).userIds||[]),saveBtn:true,onSave:function(ids){lm.targetScope=ensureMokaClientScope(lm.targetScope||{});lm.targetScope.userIds=mokaUniqList(ids);save();toast("已保存学员名单（共 "+ids.length+" 人）")}});
+  var lmDesk=bindDeskWorkbench({prefix:"lm-desk",pool:lmPool,initialIds:((lm.targetScope||{}).userIds||[]),saveBtn:true,onSave:function(ids){lm.targetScope=ensureMokaClientScope(lm.targetScope||{});lm.targetScope.userIds=mokaUniqList(ids);save()}});
   function lmSyncScope(){setTimeout(function(){var sum=mokaProjectScopeSummary(mokaScopeReadState());lmDesk.setScopeIds(sum.users.map(function(u){return u.id}))},0)}
   function syncMokaLearningMapScope(){lm.targetScope=ensureMokaClientScope(mokaScopeFromProjectForm());lm.targetScope.userIds=mokaUniqList(lmDesk.getIds());syncLegacyScope();save()}
   // 用事件委托绑定在容器上：Moka 面板会在每次变化后重建选项 DOM，直接绑在 checkbox 上的监听会失效。
@@ -4226,7 +4248,7 @@ function adminLearningMapEdit(m,id){
   [].forEach.call(m.querySelectorAll("[data-scope]"),function(cb){cb.addEventListener("change",function(){var k=cb.getAttribute("data-scope");scope()[k]=[].map.call(m.querySelectorAll('[data-scope="'+k+'"]:checked'),function(x){return x.value});syncLegacyScope();save();paint()})});
   [].forEach.call(m.querySelectorAll("[data-scopeall]"),function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-scopeall");scope()[k]=scopeOptions(k);syncLegacyScope();save();paint()})});
   [].forEach.call(m.querySelectorAll("[data-scopeclear]"),function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-scopeclear");scope()[k]=[];syncLegacyScope();save();paint()})});
-  bindImgUpload("lme-cover",function(url){lm.cover=url;apiUpsert("learningMaps",lm);paint();toast("封面已上传")},function(){lm.cover="";apiUpsert("learningMaps",lm);paint();toast("已移除封面")});
+  bindImgUpload("lme-cover",function(url){lm.cover=url;save();paint()},function(){lm.cover="";save();paint()});
   $("#lme-pub").addEventListener("change",function(){if(this.checked){var err=learningMapPublishError(lm);if(err){this.checked=false;toast(err);return}}lm.published=this.checked;save()});
   $("#lme-addstage").addEventListener("click",function(){var sid="st"+Math.random().toString(36).slice(2,8);lm.stages=lm.stages||[];lm.stages.push({id:sid,name:"阶段 "+(lm.stages.length+1),durationDays:7,learningGoal:"",passCriteria:"",stageReward:"",relatedSkills:[],days:[]});save();paint()});
   bindStageEvents();
@@ -4574,7 +4596,7 @@ function stuCompetency(m){
  var u=learner()||me;
  var list=myCompetencies(u);
  var who=((u&&u.department)||"通用")+((u&&u.subDepartment)?" · "+u.subDepartment:"")+((u&&u.career)?" · "+u.career:"")+((u&&u.jobLevel)?" · "+u.jobLevel:"");
- if(!list.length){m.innerHTML='<div class="page-h"><h2>🧠 <span data-i18n-code=lp185>能力模型</span></h2><p data-i18n-code=lp471>展示你所在岗位需要达成的能力，通过对应学习地图阶段的考试后会自动点亮。</p></div><div class="empty">导师还没有为你的岗位（'+eH(who)+'）配置能力模型，回头再来看看～<br><span style="font-size:12px" data-i18n-code=lp472>提示：能力模型按「中心 + 部门 + 岗位 + 职级」匹配，请确认学员管理里已填写你的中心 / 部门 / 岗位 / 职级。</span></div>';return}
+ if(!list.length){m.innerHTML='<div class="page-h"><h2>🧠 <span data-i18n-code=lp185>能力模型</span></h2><p data-i18n-code=lp471>展示你所在岗位需要达成的能力，通过对应学习地图阶段的考试后会自动点亮。</p></div><div class="empty"><span data-i18n-template="competency-unassigned" data-role="'+eA(who)+'">导师还没有为你的岗位（'+eH(who)+'）配置能力模型，回头再来看看～</span><br><span style="font-size:12px" data-i18n-code=lp472>提示：能力模型按「中心 + 部门 + 岗位 + 职级」匹配，请确认学员管理里已填写你的中心 / 部门 / 岗位 / 职级。</span></div>';return}
  var litCount=list.filter(competencyAchieved).length;
  var pct=Math.round(litCount/list.length*100);
  var secs=[];list.forEach(function(c){var s=c.section||"未分组";if(secs.indexOf(s)<0)secs.push(s)});
@@ -6125,7 +6147,7 @@ function leaderboardHtml(){
     '<div class="lb-bar" style="height:'+tiers[rk]+'px"><span class="lb-rank">'+rk+'</span></div>'+
   '</div>';
  }).join("");
- return '<div class="lb-stage"><div class="lb-confetti" aria-hidden="true"></div><div class="lb-podium">'+cols+'</div><div class="lb-note"><i class="ti ti-star-filled"></i> 继续努力，超越自己，成为下一位榜首！</div></div>';
+ return '<div class="lb-stage"><div class="lb-confetti" aria-hidden="true"></div><div class="lb-podium">'+cols+'</div><div class="lb-note"><i class="ti ti-star-filled"></i> <span data-i18n-phrase="继续努力，超越自己，成为下一位榜首！">继续努力，超越自己，成为下一位榜首！</span></div></div>';
 }
 function stuWelcome(m){
  m.innerHTML='<div class="welcome-card"><div class="welcome-letter"><div class="eyebrow">WELCOME TO LEARNING PLATFORM</div><h1><span data-i18n-phrase="欢迎来到学习平台，">欢迎来到学习平台，</span>'+eH(me.name)+'</h1><p data-i18n-code=lp304>很高兴在这里遇见你。接下来的日子里，你会通过学习项目认识业务、理解岗位、完成闯关，也会在一次次练习里把知识变成真正能上手的能力。</p><p data-i18n-code=lp305>这不是一套只用来“看完打勾”的平台。我们希望它像一个清晰的成长导航：你知道今天该学什么，知道自己掌握到哪里，也能看见同伴正在前进。</p><p data-i18n-code=lp306>准备好了，就和平台击个掌，进入你的入职引导任务。</p></div><button class="highfive" id="goOnboard" title="进入入职引导">🖐<span data-i18n-code=lp307>击掌开始</span></button></div>';
@@ -6910,10 +6932,10 @@ function stuScores(m){
  var exams=(DB.exams||[]).filter(function(e){return e.userId===learnerId()}).slice().reverse();
  m.innerHTML='<div class="page-h"><h2><span data-i18n-code=lp208>成长成就</span></h2><p data-i18n-code=lp525>经验值、等级头衔、徽章、排行榜、连续打卡与结业证书都在这里。</p></div>'+
  '<div class="growth-stats"><div class="growth-stat"><b>'+g.xp+'</b><span data-i18n-code=lp526>经验值 XP</span></div><div class="growth-stat"><b>Lv.'+g.level+'</b><span>'+eH(g.title)+'</span></div><div class="growth-stat"><b>'+g.streak+'</b><span data-i18n-code=lp527>连续打卡</span></div><div class="growth-stat"><b>'+g.bestPct+'</b><span data-i18n-code=lp528>历史最高分</span></div></div>'+
- '<div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#1d1d1f,#3a2a5c);color:#fff"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="font-size:40px">⏱️</div><div style="flex:1;min-width:160px"><div style="font-size:13px;opacity:.8" data-i18n-code=lp529>学习网站使用总时长</div><div style="font-size:34px;font-weight:950;margin-top:2px">'+fmtDur(g.usageSeconds)+'</div></div><div style="font-size:12px;opacity:.85;line-height:1.9">⏱️ 满 2 小时 · 🕔 满 5 小时 · 🏅 满 10 小时<br>持续学习自动点亮时长勋章</div></div></div>'+
+ '<div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,#1d1d1f,#3a2a5c);color:#fff"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="font-size:40px">⏱️</div><div style="flex:1;min-width:160px"><div style="font-size:13px;opacity:.8" data-i18n-code=lp529>学习网站使用总时长</div><div style="font-size:34px;font-weight:950;margin-top:2px">'+fmtDur(g.usageSeconds)+'</div></div><div style="font-size:12px;opacity:.85;line-height:1.9"><span data-i18n-phrase="⏱️ 满 2 小时 · 🕔 满 5 小时 · 🏅 满 10 小时">⏱️ 满 2 小时 · 🕔 满 5 小时 · 🏅 满 10 小时</span><br><span data-i18n-phrase="持续学习自动点亮时长勋章">持续学习自动点亮时长勋章</span></div></div></div>'+
  '<div class="growth-stats"><div class="growth-stat"><b>'+exams.length+'</b><span data-i18n-code=lp530>正式考试</span></div><div class="growth-stat"><b>'+wrongCount+'</b><span data-i18n-code=lp531>待掌握错题</span></div><div class="growth-stat"><b>'+noteCount+'</b><span data-i18n-code=lp532>笔记/收藏</span></div><div class="growth-stat"><b>'+DB.certificates.filter(function(c){return c.userId===learnerId()}).length+'</b><span data-i18n-code=lp533>证书</span></div></div>'+
  '<div class="grid g2" style="margin-bottom:20px"><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3 data-i18n-code=lp534>徽章墙</h3><p data-i18n-code=lp535>完成学习行为后自动点亮</p></div></div>'+badgeHtml(g)+'</div><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3 data-i18n-code=lp536>排行榜</h3><p data-i18n-code=lp537>和同学一起升级</p></div></div>'+leaderboardHtml()+'</div></div>'+
- '<div class="cert-card" style="margin-bottom:20px"><div class="cert-seal">🎓</div><h3 data-i18n-code=lp538>结业证书 / 成长海报</h3><p>'+(g.certificateReady?'你已有可生成的结业证书。':'完成任意一项学习项目后即可点亮正式结业证书。')+'</p><div style="margin-top:16px"><button class="btn brand" id="cert2" data-i18n-code=lp539>生成证书/海报</button></div></div>'+
+ '<div class="cert-card" style="margin-bottom:20px"><div class="cert-seal">🎓</div><h3 data-i18n-code=lp538>结业证书 / 成长海报</h3><p data-i18n-phrase="'+(g.certificateReady?'你已有可生成的结业证书。':'完成任意一项学习项目后即可点亮正式结业证书。')+'">'+(g.certificateReady?'你已有可生成的结业证书。':'完成任意一项学习项目后即可点亮正式结业证书。')+'</p><div style="margin-top:16px"><button class="btn brand" id="cert2" data-i18n-code=lp539>生成证书/海报</button></div></div>'+
  '<div class="grid g2" style="margin-bottom:20px"><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3 data-i18n-code=lp540>正式考试记录</h3><p data-i18n-code=lp541>限时考试独立计入排行榜</p></div></div>'+(exams.length?'<div class="rows">'+exams.slice(0,5).map(function(s){var q=byId(DB.quizzes,s.quizId);var pct=s.full?Math.round(s.score/s.full*100):0;var c=pct>=85?"var(--st-ok)":pct>=60?"#e0900f":"var(--st-bad)";return '<div class="row"><div class="ic" style="background:'+c+'">'+pct+'</div><div class="info"><div class="t">'+eH(q?q.title:"考试")+'</div><div class="m">'+s.date+' · 用时 '+Math.round((s.durationSec||0)/60)+' 分钟 · 切出 '+(s.focusLost||0)+' 次</div></div></div>'}).join("")+'</div>':'<div class="empty" style="padding:24px 0" data-i18n-code=lp542>还没有正式考试记录</div>')+'</div><div class="card"><div class="section-title" style="margin:0 0 14px"><div><h3 data-i18n-code=lp543>学习闭环</h3><p data-i18n-code=lp544>错题复盘已移到成长首页底部</p></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn brand" id="goWrong" data-i18n-code=lp545>回到成长首页复习错题</button></div></div></div>'+
  '<div class="section-title"><div><h3 data-i18n-code=lp546>历次测验</h3><p data-i18n-code=lp547>保留每次测评记录</p></div></div>'+
  (subs.length?'<div class="rows">'+subs.map(function(s){var q=byId(DB.quizzes,s.quizId);var pct=s.full?Math.round(s.score/s.full*100):0;var c=pct>=85?"var(--st-ok)":pct>=60?"#e0900f":"var(--st-bad)";
@@ -7085,12 +7107,12 @@ function stuTower(m){
   m.innerHTML='<div class="tower-head"><h2>🗼 <span data-i18n-code=lp580>学习平台学习地图 · 爬塔</span></h2>'+
    '<div class="tower-tabs">'+topics.map(function(t){return '<button data-tt="'+eA(t)+'" class="'+(t===topic()?"on":"")+'">'+towerTopicIcon(t)+' '+eH(t)+'</button>'}).join("")+'</div></div>'+
    '<div class="tower-wrap">'+
-    '<div class="tower-col tower-left"><div class="ele-title">'+towerTopicIcon(topic())+' '+eH(topic())+'电梯塔</div>'+elevatorHtml(0)+'<div class="ele-status" id="eleStatus" data-i18n-code=lp33>准备出发</div></div>'+
-    '<div class="tower-col tower-mid"><div class="tw-banner"><div class="tw-banner-ico">'+towerTopicIcon(topic())+'</div><div><h3>学习平台'+eH(topic())+'爬塔</h3><p data-i18n-code=lp559>答对即上升一层，答错或超时即挑战结束。冲击塔顶，登上英雄榜！</p></div></div>'+
+    '<div class="tower-col tower-left"><div class="ele-title" data-i18n-template="tower-title" data-kind="elevator" data-topic="'+eA(topic())+'" data-icon="'+eA(towerTopicIcon(topic()))+'">'+towerTopicIcon(topic())+' '+eH(topic())+'电梯塔</div>'+elevatorHtml(0)+'<div class="ele-status" id="eleStatus" data-i18n-code=lp33>准备出发</div></div>'+
+    '<div class="tower-col tower-mid"><div class="tw-banner"><div class="tw-banner-ico">'+towerTopicIcon(topic())+'</div><div><h3 data-i18n-template="tower-title" data-kind="challenge" data-topic="'+eA(topic())+'">学习平台'+eH(topic())+'爬塔</h3><p data-i18n-code=lp559>答对即上升一层，答错或超时即挑战结束。冲击塔顶，登上英雄榜！</p></div></div>'+
      '<div class="tw-stats" id="twStats">'+statsHtml()+'</div>'+
      '<div id="towerStage"></div></div>'+
     '<div class="tower-col tower-right">'+
-     '<div class="tw-rankcard"><div class="ele-title">🏆 英雄榜 · '+eH(topic())+'</div><div id="towerRank">'+rankHtml(rankOf())+'</div></div>'+
+     '<div class="tw-rankcard"><div class="ele-title" data-i18n-template="tower-title" data-kind="ranking" data-topic="'+eA(topic())+'">🏆 英雄榜 · '+eH(topic())+'</div><div id="towerRank">'+rankHtml(rankOf())+'</div></div>'+
      '<div class="tw-mystats" id="twMyStats">'+myStatsHtml()+'</div></div>'+
    '</div>';
   [].forEach.call(m.querySelectorAll("[data-tt]"),function(b){b.addEventListener("click",function(){if(S.timer)clearTimer();towerState.topic=b.getAttribute("data-tt");S={qs:[],i:0,answers:[],sel:[],timer:null,deadline:0,playing:false,floor:0,startFloor:0,total:0,streak:0};paintShell()})});
@@ -7102,15 +7124,17 @@ function stuTower(m){
    '<div class="tw-stat"><span data-i18n-code=lp561>当前楼层</span><b id="twFloor">'+(S.floor>0?S.floor+'F '+towerFloorName(topic(),S.floor):'0F')+'</b></div>'+
    '<div class="tw-stat"><span data-i18n-code=lp562>答题进度</span><b id="twProg">'+(S.startFloor+S.i)+' / '+(S.total||countOf())+'</b></div>'+
    '<div class="tw-stat"><span data-i18n-code=lp563>倒计时</span><b id="twCd">--</b></div>'+
-   '<div class="tw-stat"><span data-i18n-code=lp564>连胜</span><b id="twStreak">'+S.streak+' 题</b></div>'+
+   '<div class="tw-stat"><span data-i18n-code=lp564>连胜</span><b id="twStreak" data-i18n-template="tower-streak" data-n="'+S.streak+'">'+S.streak+' 题</b></div>'+
    '<div class="tw-stat"><span data-i18n-code=lp565>积分</span><b id="twScore">⭐ '+(S.floor*xpPer())+'</b></div>';
  }
+ function setTowerStatus(kind,n){var el=$("#eleStatus");if(!el)return;el.removeAttribute("data-i18n-code");el.dataset.i18nTemplate="tower-status";el.dataset.status=kind;el.dataset.n=n||0;var texts={ready:"准备出发",playing:"答题中…",resume:"从 "+n+" 层继续挑战",rise:"上升到 "+n+" 层！",timeout:"超时，挑战结束",wrong:"答错，挑战结束",finished:n>0?("到达 "+n+" 层"):"停在 0 层"};el.textContent=texts[kind]||texts.ready}
+ function setTowerCountdown(n){var c=$("#twCd");if(!c)return;if(c.dataset.i18nTemplate!=="tower-seconds"||Number(c.dataset.n)!==n){c.dataset.i18nTemplate="tower-seconds";c.dataset.n=n;c.textContent=n+" 秒"}}
  function refreshStats(cd){
   var f=$("#twFloor");if(f)f.textContent=S.floor>0?(S.floor+'F '+towerFloorName(topic(),S.floor)):'0F';
   var p=$("#twProg");if(p)p.textContent=(S.startFloor+S.i)+' / '+(S.total||countOf());
-  var st=$("#twStreak");if(st)st.textContent=S.streak+' 题';
+  var st=$("#twStreak");if(st){st.dataset.n=S.streak;st.textContent=S.streak+' 题'}
   var sc=$("#twScore");if(sc)sc.textContent='⭐ '+(S.floor*xpPer());
-  if(cd!=null){var c=$("#twCd");if(c)c.textContent=cd+' 秒'}
+  if(cd!=null)setTowerCountdown(cd)
  }
  function myStatsHtml(){
   var r=myRank();
@@ -7118,13 +7142,13 @@ function stuTower(m){
    '<div><span data-i18n-code=lp567>我的最高</span><b>'+bestOf()+'<small data-i18n-code=lp568>层</small></b></div>'+
    '<div><span data-i18n-code=lp569>今日排名</span><b>'+(r>0?('第'+r):'—')+'</b></div>'+
    '<div><span data-i18n-code=lp570>累计积分</span><b>'+totalScore()+'</b></div></div>'+
-   '<div class="tw-attempts">今日「'+eH(topic())+'」剩余挑战：<b>'+leftOf()+'</b> / '+(cfg().dailyLimit||3)+' 次　·　每层 '+xpPer()+' 经验（刷新更高层才计）</div>';
+   '<div class="tw-attempts" data-i18n-template="tower-attempts" data-topic="'+eA(topic())+'" data-n="'+leftOf()+'" data-max="'+(cfg().dailyLimit||3)+'" data-points="'+xpPer()+'">今日「'+eH(topic())+'」剩余挑战：'+leftOf()+' / '+(cfg().dailyLimit||3)+' 次　·　每层 '+xpPer()+' 经验（刷新更高层才计）</div>';
  }
  function refreshMyStats(){var el=$("#twMyStats");if(el)el.innerHTML=myStatsHtml()}
 
  function elevatorHtml(floor){
   var w=floorWindow(floor),marks='';
-  for(var f=w.end;f>=w.start;f--){marks+='<div class="ele-mark"><i>'+f+'F</i><em>'+eH(towerFloorName(topic(),f))+'</em></div>'}
+  for(var f=w.end;f>=w.start;f--){marks+='<div class="ele-mark"><i>'+f+'F</i><em data-i18n-template="tower-floor-name" data-n="'+f+'" data-name="'+eA(towerFloorName(topic(),f))+'">'+eH(towerFloorName(topic(),f))+'</em></div>'}
   var pos=w.cur<=0?0:Math.max(0,Math.min(1,(w.cur-w.start)/Math.max(1,w.end-w.start)));
   var tip=w.max>w.size?('<div class="ele-window-tip">滚动塔身查看楼层<br>当前 '+w.start+'F - '+w.end+'F，共 '+w.max+' 层</div>'):'';
   return '<div class="elevator-shaft"><div class="ele-scale">'+marks+'</div><div class="elevator-car" id="eleCar" style="bottom:'+(pos*100)+'%"><div class="ele-person">🧍</div><div class="ele-floor" id="eleFloorNum">'+floor+'F</div></div></div>'+tip;
@@ -7132,7 +7156,7 @@ function stuTower(m){
  function setCar(floor){
   var old=$("#eleCar"),left=$(".tower-left");if(!old||!left)return;
   var title=left.querySelector(".ele-title"),status=$("#eleStatus");
-  left.innerHTML=(title?title.outerHTML:'<div class="ele-title">'+towerTopicIcon(topic())+' '+eH(topic())+'电梯塔</div>')+elevatorHtml(floor)+(status?status.outerHTML:'<div class="ele-status" id="eleStatus" data-i18n-code=lp33>准备出发</div>');
+  left.innerHTML=(title?title.outerHTML:'<div class="ele-title" data-i18n-template="tower-title" data-kind="elevator" data-topic="'+eA(topic())+'" data-icon="'+eA(towerTopicIcon(topic()))+'">'+towerTopicIcon(topic())+' '+eH(topic())+'电梯塔</div>')+elevatorHtml(floor)+(status?status.outerHTML:'<div class="ele-status" id="eleStatus" data-i18n-code=lp33>准备出发</div>');
   bindElevatorScroll();
  }
  function scrollElevator(dir){
@@ -7152,9 +7176,9 @@ function stuTower(m){
  function renderStart(){
   var stage=$("#towerStage");if(!stage)return;
   var left=leftOf(),resume=resumeOf();
-  stage.innerHTML='<div class="tw-start"><div class="tw-start-emoji">'+towerTopicIcon(topic())+'</div><h3>学习平台'+eH(topic())+'爬塔</h3>'+
-   '<p>共 '+countOf()+' 道'+eH(topic())+'题 · 限时作答<br><b style="color:var(--st-bad)" data-i18n-code=lp571>答错或超时即挑战结束</b>，统计你爬到第几层。</p>'+
-   '<div class="tw-start-best">我的最高纪录：<b>'+bestOf()+'</b> 层　·　当前卡点：<b>'+resume+'</b> 层　·　今日剩余 <b>'+left+'</b> 次</div>'+
+  stage.innerHTML='<div class="tw-start"><div class="tw-start-emoji">'+towerTopicIcon(topic())+'</div><h3 data-i18n-template="tower-title" data-kind="challenge" data-topic="'+eA(topic())+'">学习平台'+eH(topic())+'爬塔</h3>'+
+   '<p><span data-i18n-template="tower-question-count" data-topic="'+eA(topic())+'" data-n="'+countOf()+'">共 '+countOf()+' 道'+eH(topic())+'题 · 限时作答</span><br><b style="color:var(--st-bad)" data-i18n-code=lp571>答错或超时即挑战结束</b><span data-i18n-phrase="，统计你爬到第几层。">，统计你爬到第几层。</span></p>'+
+   '<div class="tw-start-best" data-i18n-template="tower-personal-best" data-points="'+bestOf()+'" data-used="'+resume+'" data-n="'+left+'">我的最高纪录：'+bestOf()+' 层　·　当前卡点：'+resume+' 层　·　今日剩余 '+left+' 次</div>'+
    (left>0?'<button class="btn brand lg" id="twStart" data-i18n-code=lp572>🚀 开始挑战</button>':'<div class="tw-wrong-tip" data-i18n-code=lp573>今日挑战次数已用完，明天再来～</div>')+'</div>';
   var sb=$("#twStart");if(sb)sb.addEventListener("click",startGame);
  }
@@ -7163,7 +7187,7 @@ function stuTower(m){
    S.qs=(r.questions||[]);S.i=0;S.answers=[];S.startFloor=Number(r.resumeFloor)||0;S.floor=S.startFloor;S.total=Number(r.total)||countOf();S.streak=0;S.playing=true;
    if(!S.qs.length){toast("题库还没有题目，请联系管理员添加");return}
    if(DB.tower){DB.tower.attemptsUsed=DB.tower.attemptsUsed||{};DB.tower.attemptsUsed[topic()]=(DB.tower.attemptsUsed[topic()]||0)+1}
-   var st=$("#eleStatus");if(st)st.textContent=S.startFloor>0?("从 "+S.startFloor+" 层继续挑战"):"答题中…";setCar(S.floor);refreshStats();refreshMyStats();
+   setTowerStatus(S.startFloor>0?"resume":"playing",S.startFloor);setCar(S.floor);refreshStats();refreshMyStats();
    nextQuestion();
   }).catch(function(e){toast(e.message||"无法开始");refreshMyStats()});
  }
@@ -7177,10 +7201,10 @@ function stuTower(m){
   var q=S.qs[S.i];S.sel=[];
   var t=Math.max(3,q.timeSec||5);
   var optHtml=(q.options||[]).map(function(o,idx){return '<button type="button" class="tw-opt" data-oi="'+idx+'"><span class="tw-opt-l">'+String.fromCharCode(65+idx)+'</span><span>'+eH(o)+'</span></button>'}).join("");
-  $("#towerStage").innerHTML='<div class="tw-quiz"><div class="tw-qmeta"><span class="tw-qtype">'+(typeName[q.type]||"")+'</span><span>第 '+(S.startFloor+S.i+1)+' 题</span></div>'+
+  $("#towerStage").innerHTML='<div class="tw-quiz"><div class="tw-qmeta"><span class="tw-qtype" data-i18n-phrase="'+eA(typeName[q.type]||"")+'">'+(typeName[q.type]||"")+'</span><span data-i18n-template="question-number" data-n="'+(S.startFloor+S.i+1)+'">第 '+(S.startFloor+S.i+1)+' 题</span></div>'+
    '<div class="tw-timer"><div class="tw-timer-bar" id="twBar"></div></div>'+
    '<div class="tw-stem">'+eH(q.stem)+'</div><div class="tw-opts">'+optHtml+'</div>'+
-   '<div class="tw-quiz-foot"><div class="tw-tip">💡 答题小贴士：'+(topic()==="文化"?"从价值观出发":(topic()==="制度"?"对照制度手册":"回忆产品卖点"))+'，相信你的判断~</div>'+
+   '<div class="tw-quiz-foot"><div class="tw-tip" data-i18n-template="tower-tip" data-kind="'+(topic()==="文化"?"culture":(topic()==="制度"?"policy":"product"))+'">💡 答题小贴士：'+(topic()==="文化"?"从价值观出发":(topic()==="制度"?"对照制度手册":"回忆产品卖点"))+'，相信你的判断~</div>'+
    (q.type==="multi"?'<div class="tw-quiz-btns"><button class="btn" id="twSkip" data-i18n-code=lp34>跳过本题</button><button class="btn brand" id="twSubmit" data-i18n-code=lp574>提交答案</button></div>':'<div class="tw-quiz-btns"><button class="btn" id="twSkip" data-i18n-code=lp34>跳过本题</button></div>')+'</div></div>';
   refreshStats(t);
   [].forEach.call($("#towerStage").querySelectorAll(".tw-opt"),function(b){b.addEventListener("click",function(){
@@ -7198,7 +7222,7 @@ function stuTower(m){
   S.timer=setInterval(function(){
    var left=Math.max(0,S.deadline-Date.now());
    if(bar)bar.style.width=(left/(t*1000)*100)+"%";
-   var c=$("#twCd");if(c)c.textContent=Math.ceil(left/1000)+' 秒';
+   setTowerCountdown(Math.ceil(left/1000));
    if(left<=0)answerCurrent(true);
   },80);
  }
@@ -7211,10 +7235,10 @@ function stuTower(m){
   var right=isRight(q,S.sel,timedOut);
   if(right){
    S.floor++;S.streak++;S.i++;setCar(S.floor);refreshStats();
-   var st=$("#eleStatus");if(st)st.textContent="上升到 "+S.floor+" 层！";
+   setTowerStatus("rise",S.floor);
    nextQuestion();
   }else{
-   var st2=$("#eleStatus");if(st2)st2.textContent=timedOut?"超时，挑战结束":"答错，挑战结束";
+   setTowerStatus(timedOut?"timeout":"wrong",0);
    finishGame(q,timedOut);
   }
  }
@@ -7231,15 +7255,15 @@ function stuTower(m){
   }).catch(function(e){toast(e.message||"结算失败");renderStart()});
  }
  function showResult(r,failedQ,timedOut){
-  var st=$("#eleStatus");if(st)st.textContent=r.floor>0?("到达 "+r.floor+" 层"):"停在 0 层";
+  setTowerStatus("finished",r.floor||0);
   setCar(r.floor||0);
   var gained=r.isBest?((r.floor-( (r.floor)-(r.floor) ))):0;
   $("#towerStage").innerHTML='<div class="tw-result"><div class="tw-start-emoji">'+(r.isBest?"🏆":(r.floor>0?"🎉":"💪"))+'</div>'+
-   '<h3>本次爬到 <b>'+r.floor+'</b> 层'+(r.floor>0?' · '+eH(towerFloorName(topic(),r.floor)):'')+'</h3>'+
-   '<div class="tw-result-floor">'+(r.isBest?'🎊 刷新个人纪录！经验已更新':'个人最高 '+r.best+' 层，继续冲刺更高层')+'</div>'+
-   (failedQ?'<div class="tw-wrong-tip">❌ 卡在「'+eH((failedQ.stem||"").slice(0,22))+(failedQ.stem&&failedQ.stem.length>22?"…":"")+'」'+(timedOut?'（超时）':'')+'，已加入错题本</div>':'<div class="tw-wrong-tip ok" data-i18n-code=lp575>✅ 全部答对，登顶成功！</div>')+
-   '<div class="tw-result-ops">'+(leftOf()>0?'<button class="btn brand" id="twAgain">再来一次（剩 '+leftOf()+' 次）</button>':'<span class="tw-attempts" data-i18n-code=lp576>今日次数已用完</span>')+'<button class="btn" id="twWrong" data-i18n-code=lp577>查看错题本</button></div></div>';
-  var ag=$("#twAgain");if(ag)ag.addEventListener("click",function(){var s=$("#eleStatus");if(s)s.textContent="准备出发";S.floor=resumeOf();S.startFloor=S.floor;S.streak=0;S.i=0;setCar(S.floor);refreshStats();renderStart()});
+   '<h3 data-i18n-template="tower-result-title" data-n="'+Number(r.floor||0)+'" data-name="'+eA(r.floor>0?towerFloorName(topic(),r.floor):'')+'">本次爬到 '+r.floor+' 层'+(r.floor>0?' · '+eH(towerFloorName(topic(),r.floor)):'')+'</h3>'+
+   '<div class="tw-result-floor" data-i18n-template="tower-result-record" data-best="'+(r.isBest?'1':'0')+'" data-n="'+Number(r.best||0)+'">'+(r.isBest?'🎊 刷新个人纪录！经验已更新':'个人最高 '+r.best+' 层，继续冲刺更高层')+'</div>'+
+   (failedQ?'<div class="tw-wrong-tip" data-i18n-template="tower-result-wrong" data-stem="'+eA((failedQ.stem||"").slice(0,22)+(failedQ.stem&&failedQ.stem.length>22?"…":""))+'" data-timeout="'+(timedOut?'1':'0')+'">❌ 卡在「'+eH((failedQ.stem||"").slice(0,22))+(failedQ.stem&&failedQ.stem.length>22?"…":"")+'」'+(timedOut?'（超时）':'')+'，已加入错题本</div>':'<div class="tw-wrong-tip ok" data-i18n-code=lp575>✅ 全部答对，登顶成功！</div>')+
+   '<div class="tw-result-ops">'+(leftOf()>0?'<button class="btn brand" id="twAgain" data-i18n-template="tower-again" data-n="'+leftOf()+'">再来一次（剩 '+leftOf()+' 次）</button>':'<span class="tw-attempts" data-i18n-code=lp576>今日次数已用完</span>')+'<button class="btn" id="twWrong" data-i18n-code=lp577>查看错题本</button></div></div>';
+  var ag=$("#twAgain");if(ag)ag.addEventListener("click",function(){setTowerStatus("ready",0);S.floor=resumeOf();S.startFloor=S.floor;S.streak=0;S.i=0;setCar(S.floor);refreshStats();renderStart()});
   var wb=$("#twWrong");if(wb)wb.addEventListener("click",function(){view={name:"wrongbook"};renderSide();render()});
  }
  function rankAvatar(r){
@@ -7248,9 +7272,9 @@ function stuTower(m){
  }
  function rankHtml(rank){
   rank=rank||[];var medals=["🥇","🥈","🥉"];var xp=xpPer();
-  var top3=rank.slice(0,3).map(function(r,idx){return '<div class="twp p'+(idx+1)+(r.userId===learnerId()?' me':'')+'">'+rankAvatar(r)+'<div class="twp-medal">'+medals[idx]+'</div><div class="twp-name">'+eH(r.name)+'</div><div class="twp-floor">'+r.floor+'F · '+(r.floor*xp)+'分</div></div>'}).join("");
-  if(!top3)top3='<div class="empty" style="padding:14px 0;font-size:13px">还没有人登塔<br>快来抢冠军！</div>';
-  var rest=rank.slice(3).map(function(r,idx){return '<div class="twr'+(r.userId===learnerId()?' me':'')+'"><span class="twr-no">'+(idx+4)+'</span><span class="twr-name">'+eH(r.name)+'<i>'+eH(r.department||"")+'</i></span><span class="twr-f">'+r.floor+'F · '+(r.floor*xp)+'分</span></div>'}).join("");
+  var top3=rank.slice(0,3).map(function(r,idx){return '<div class="twp p'+(idx+1)+(r.userId===learnerId()?' me':'')+'">'+rankAvatar(r)+'<div class="twp-medal">'+medals[idx]+'</div><div class="twp-name">'+eH(r.name)+'</div><div class="twp-floor" data-i18n-template="tower-ranking-score" data-n="'+Number(r.floor||0)+'" data-points="'+Number(r.floor*xp||0)+'">'+r.floor+'F · '+(r.floor*xp)+'分</div></div>'}).join("");
+  if(!top3)top3='<div class="empty" style="padding:14px 0;font-size:13px"><span data-i18n-phrase="还没有人登塔">还没有人登塔</span><br><span data-i18n-phrase="快来抢冠军！">快来抢冠军！</span></div>';
+  var rest=rank.slice(3).map(function(r,idx){return '<div class="twr'+(r.userId===learnerId()?' me':'')+'"><span class="twr-no">'+(idx+4)+'</span><span class="twr-name">'+eH(r.name)+'<i>'+eH(r.department||"")+'</i></span><span class="twr-f" data-i18n-template="tower-ranking-score" data-n="'+Number(r.floor||0)+'" data-points="'+Number(r.floor*xp||0)+'">'+r.floor+'F · '+(r.floor*xp)+'分</span></div>'}).join("");
   return '<div class="tw-podium">'+top3+'</div>'+(rest?'<div class="tw-ranklist">'+rest+'</div>':'');
  }
 }

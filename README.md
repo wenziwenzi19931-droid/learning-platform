@@ -57,6 +57,8 @@ npm start
 
 一级管理员强制删除学习项目或地图及其关联学习记录时，需要输入**当前管理员账号密码**确认；密码通过请求正文提交，不放入网址。连续验证失败会暂时限制强制删除操作；该限制仅存在于当前进程，重启后重置，多进程部署需要独立配置共享限流。此操作不可恢复，使用前请先验证备份。
 
+学习地图编辑器会显示保存状态；遇到网络或服务端错误时，修改会暂留在当前页面，可点击“重试保存”。返回列表前会等待保存，刷新或关闭页面前请确认已保存。未保存的修改仅保存在当前浏览器会话中，不能替代备份。
+
 ### 项目结构与后续工作
 
 - `public/`：浏览器界面及本地字体、图标和 PDF 阅读组件。
@@ -114,6 +116,8 @@ After startup, run `npm run test:smoke` in another terminal to check the home pa
 Administrators can create users manually with passwords of at least 12 characters. Spreadsheet import currently updates existing users only; secure bulk activation of new accounts is not yet implemented. AI and DingTalk login require additional configuration and have not been comprehensively verified. Moka synchronization scripts are not included in this preparation copy. When DingTalk integration is enabled, automatic login in DingTalk loads the SDK from its official CDN. New quizzes can be created for practice or formal exams; their type cannot be changed later. Formal exam questions are available only to assigned learners without answer keys. Scores are calculated on the server, and the default attempt limit is one. Do not reuse previously exposed practice questions in an exam. Timing and multi-process behavior still need work; do not use this for high-stakes assessment.
 
 To permanently delete a learning project or map and its related learning records, the primary administrator must confirm with their **current account password**. The password is sent in the request body rather than the URL. Repeated failures temporarily limit force deletion in the current process; this resets on restart, and multi-process deployments need a separate shared limiter. This cannot be undone; verify your backups first.
+
+The learning-map editor shows its save status. If a network or server error occurs, changes remain in the current page and can be retried. Returning to the list waits for the save; check the status before refreshing or closing the page. Unsaved edits exist only in the current browser session and are not a backup.
 
 ### Project structure and next steps
 

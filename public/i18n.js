@@ -5,6 +5,60 @@
     en: { welcome: 'Welcome to Learning Platform', subtitle: 'Start your learning journey', accountLogin: 'Account sign in', accountPlaceholder: 'Enter your account', password: 'Password', remember: 'Remember me', forgot: 'Forgot password?', signIn: 'Sign in', otherLogin: 'Other sign-in options', brand: 'Learning Platform', logout: 'Sign out' }
   };
   const phrases = {
+    '请求失败':'Request failed', '账号、工号或手机号已存在':'Account, employee ID, or phone number already exists',
+    '不能删除当前登录账号':'Cannot delete the currently signed-in account', '一级管理员账号不能删除':'Cannot delete a primary administrator',
+    '二级管理员只能删除自己管理的学员':'Administrators can only delete learners assigned to them', '只能管理自己的学员':'You can only manage learners assigned to you',
+    '只能删除自己的学员':'You can only delete learners assigned to you', '只能管理自己学员的作业':'You can only manage assignments from learners assigned to you',
+    '只能批阅自己学员的作业':'You can only review assignments from learners assigned to you',
+    '仅一级管理员可操作':'Only primary administrators can perform this action', '仅一级管理员可查看问题反馈':'Only primary administrators can view feedback',
+    '仅一级管理员可复制该项':'Only primary administrators can copy this item', '仅一级管理员可强制删除并清除学习记录':'Only primary administrators can permanently delete this item and its learning records',
+    '仅一级管理员可删除该项':'Only primary administrators can delete this item', '仅一级管理员可设置该项':'Only primary administrators can change this setting',
+    '仅一级管理员可重置':'Only primary administrators can reset', '需要管理员权限':'Administrator access is required',
+    '错题不存在':'Question not found', '试卷不存在':'Assessment not found', '原内容不存在':'Original content not found',
+    '该考试未分配给你':'This assessment has not been assigned to you', '考试提交失败，请稍后重试':'Could not submit the assessment. Try again later',
+    '考试正在批阅，请稍候':'The assessment is being graded. Please wait', '练习卷不能用于正式考试，请创建正式考试卷':'Practice assessments cannot be used as formal exams. Create a formal exam',
+    '正式考试卷不能单独批阅':'Formal exam questions cannot be graded separately', '正式考试卷不能作为练习提交':'Formal exams cannot be submitted as practice',
+    '试卷创建后不能更改练习卷或考试卷类型，请新建试卷':'An assessment cannot be changed between practice and formal exam after creation. Create a new assessment',
+    '该内容不支持复制新版':'This content cannot be copied as a new version', '只能复制自己创建的学习项目':'You can only copy learning projects you created',
+    '该内容已有历史学习/考试/分配记录，不能删除；请改为下架或停用。':'This item has learning, assessment, or assignment history and cannot be deleted. Unpublish or disable it instead.',
+    '该内容已有学习/考试/分配记录，不能直接改核心结构；请复制为新版本后再发布。':'This item has learning, assessment, or assignment history. Copy it as a new version to change its core structure.',
+    '该上传入口已停用，请使用新版安全上传接口':'This upload endpoint is disabled. Use the current upload endpoint', '该文件不是可预览表格':'This file is not a previewable spreadsheet',
+    '没有可沉淀的数据':'No data available to save', '没有可转换的数据':'No data available to convert', '没有找到该链接清洗内容':'No processed content was found for this link',
+    '请求数据包含不安全字段':'The request contains unsafe fields', '请输入你的花名':'Enter your display name', '请输入商品链接或商品 ID':'Enter a product URL or ID',
+    '请输入问题':'Enter a question', '请先登录后再创建学习角色':'Sign in before creating a learner profile', '请先登录后再设置学员头像':'Sign in before setting an avatar',
+    '请先通过正式考试':'Pass the formal exam first', '请先选择要沉淀的数据':'Select data to save first', '请先选择要转换的数据':'Select data to convert first',
+    '请先选择用于出题的资料':'Select materials for question generation first', '请先粘贴链接':'Paste a link first', '请选择岗位':'Select a position',
+    '请选择学员归属的二级管理员':'Select the learner’s assigned administrator', '请选择中心':'Select a division',
+    '缺少分析数据':'Analysis data is missing', '缺少图片描述':'Image description is missing', '缺少训战对话记录':'Training conversation is missing',
+    '缺少资料 ID':'Material ID is missing', '缺少作业标识':'Assignment ID is missing', '缺少钉钉免登授权码':'DingTalk authorization code is missing',
+    '钉钉配置未完成':'DingTalk configuration is incomplete', '未登录或登录已过期':'Your session has expired. Please sign in again.',
+    '未收到表格文件':'Spreadsheet file was not received', '未收到截图':'Screenshot was not received', '未收到名单表格文件':'Roster spreadsheet was not received', '未收到文件':'File was not received',
+    '未找到可绑定的学习平台账号，请联系管理员先维护手机号或工号':'No matching account was found. Ask an administrator to update your phone number or employee ID',
+    '未知集合':'Unknown collection', '无权查看该资料':'You do not have access to this material', '原文件不存在':'Original file not found',
+    '原文件不存在，无法生成预览':'Original file not found; the preview cannot be generated', '资料文件不存在':'Material file not found',
+    '只有 Word / PPT 文件需要生成 PDF 预览':'PDF preview generation is available for Word and PowerPoint files',
+    '资料正文太少，请先上传可提取文字的 PDF/Word/Excel，或手动补充资料正文':'Add more material text or upload a PDF, Word, or Excel file with extractable text',
+    '完成任意一项学习项目后才能生成证书':'Complete a learning project before generating a certificate',
+    '为防误删，生产环境已禁用一键重置。如确需，请在 .env 设 ALLOW_RESET=1 并重启服务。':'Reset is disabled. If required, set ALLOW_RESET=1 in .env and restart the server.',
+    '请先填写学习地图名称':'Enter a learning map name first', '请至少配置 1 个阶段后再发布':'Add at least one stage before publishing',
+    '请至少配置 1 个可计入进度的学习内容':'Add at least one item that counts toward progress', '请先填写资料标题':'Enter a material title first',
+    '请先选择资料板块':'Select a material category first', '发布资料前请上传文件或填写文字内容':'Upload a file or enter text before publishing',
+    '请先填写学习项目名称':'Enter a learning project name first', '发布学习项目前请至少选择 1 名学员或设置 Moka 组织范围':'Select at least one learner or configure a Moka organization scope before publishing',
+    '发布学习项目前请至少配置 1 个阶段':'Add at least one stage before publishing the learning project',
+    '发布学习项目前请至少配置课程、考试、作业或阶段内容':'Add a material, assessment, assignment, or stage content before publishing',
+    '请先填写项目名称':'Enter a project name first', '发布项目前请至少配置 1 个阶段':'Add at least one stage before publishing the project',
+    '单选题':'Single choice', '多选题':'Multiple choice', '判断题':'True / false',
+    '，统计你爬到第几层。':'. See how high you can climb.', '还没有人登塔':'No one has climbed yet', '快来抢冠军！':'Be the first to reach the top!',
+    '文化基石':'Cultural foundations', '团队协作':'Teamwork', '用户思维':'User focus', '价值共创':'Creating value together', '传承巅峰':'Passing on excellence',
+    '制度入门':'Policy basics', '流程规范':'Process standards', '合规意识':'Compliance awareness', '管理进阶':'Advanced management', '制度楷模':'Policy role model',
+    '产品认知':'Product basics', '卖点理解':'Understanding benefits', '场景应用':'Applying to scenarios', '方案专家':'Solution expert', '产品大神':'Product master',
+    '学习地图尚未保存，退出将丢失未保存的修改。仍要退出吗？':'A learning map has unsaved changes that will be lost. Sign out anyway?',
+    '继续努力，超越自己，成为下一位榜首！':'Keep learning and aim for the top!',
+    '⏱️ 满 2 小时 · 🕔 满 5 小时 · 🏅 满 10 小时':'⏱️ 2 hours · 🕔 5 hours · 🏅 10 hours',
+    '持续学习自动点亮时长勋章':'Keep learning to unlock time-based badges',
+    '你已有可生成的结业证书。':'Your completion certificate is ready to generate.',
+    '完成任意一项学习项目后即可点亮正式结业证书。':'Complete a learning project to unlock your completion certificate.',
+    '正在保存…':'Saving…', '保存失败，修改尚未保存':'Save failed; changes are not saved', '有未保存的修改':'Unsaved changes', '重试保存':'Retry save',
     '项目分析':'Project analysis', '地图分析':'Learning map analysis', '没有匹配的能力项':'No matching competencies',
     '已下架':'Unpublished', '已发布，已同步到学员端':'Published and available to learners', '已下架，学员端不再显示':'Unpublished and no longer visible to learners',
     "布置学习项目":"Assign learning projects",
@@ -107,7 +161,6 @@
     '产品':'Product', '分类':'Category', '平台':'Platform', '商品名称（可选）':'Product name (optional)',
     '商品链接或商品 ID':'Product URL or ID', '默认平台':'Default platform', '默认商品名称（可选）':'Default product name (optional)',
     '资料标题':'Material title', '资料板块':'Material category', '资料分类':'Material subcategory', '分级':'Rating',
-    '新增资料':'Add material', '编辑资料':'Edit material', '新建试卷':'New assessment', '编辑试卷':'Edit assessment',
     '新增学员':'Add learner', '编辑学员':'Edit learner', '新增管理员':'Add administrator', '编辑管理员':'Edit administrator',
     '修改密码':'Change password', '首次登录请修改密码':'Change your password on first login',
     '一级管理员':'Primary administrator', '二级管理员':'Administrator', '三级管理员':'Level 3 administrator', '四级管理员':'Level 4 administrator', '学员':'Learner',
@@ -259,6 +312,21 @@
       const d=el.dataset, en=language === 'en'; let next='';
       const n=Number(d.n)||0, points=Number(d.points)||0, max=Number(d.max)||0, used=Number(d.used)||0, minutes=Number(d.minutes)||0;
       if (d.i18nTemplate === 'question-number') next=en ? 'Question '+n : '第'+n+'题';
+      else if (d.i18nTemplate === 'tower-title') { const topic=d.topic||''; next=d.kind==='elevator' ? ((d.icon||'')+' '+topic+(en?' tower':'电梯塔')) : d.kind==='ranking' ? (en?'🏆 Leaderboard · '+topic:'🏆 英雄榜 · '+topic) : (en?'Learning Platform · '+topic+' challenge':'学习平台'+topic+'爬塔'); }
+      else if (d.i18nTemplate === 'tower-floor-name') next=en ? (d.name==='第 '+n+' 层'?'Floor '+n:window.lpTranslate(d.name||'')) : (d.name||'');
+      else if (d.i18nTemplate === 'tower-seconds') next=en ? n+' '+(n===1?'second':'seconds') : n+' 秒';
+      else if (d.i18nTemplate === 'tower-status') { const states=en ? {ready:'Ready to start',playing:'Answering…',resume:'Continuing from floor '+n,rise:'Reached floor '+n+'!',timeout:'Time is up',wrong:'Incorrect answer',finished:'Reached floor '+n} : {ready:'准备出发',playing:'答题中…',resume:'从 '+n+' 层继续挑战',rise:'上升到 '+n+' 层！',timeout:'超时，挑战结束',wrong:'答错，挑战结束',finished:n>0?'到达 '+n+' 层':'停在 0 层'}; next=states[d.status]||states.ready; }
+      else if (d.i18nTemplate === 'tower-tip') { const tips=en?{culture:'think about your values',policy:'check the policy handbook',product:'recall the product benefits'}:{culture:'从价值观出发',policy:'对照制度手册',product:'回忆产品卖点'}; next=en?'💡 Tip: '+tips[d.kind]+', and trust your judgment.':'💡 答题小贴士：'+tips[d.kind]+'，相信你的判断~'; }
+      else if (d.i18nTemplate === 'tower-result-title') { const name=d.name||'',floorName=en ? (name==='第 '+n+' 层'?'Floor '+n:window.lpTranslate(name)) : name; next=en?'Reached floor '+n+(name?' · '+floorName:''):'本次爬到 '+n+' 层'+(name?' · '+floorName:''); }
+      else if (d.i18nTemplate === 'tower-result-record') next=d.best==='1'?(en?'🎊 New personal best! Your XP has been updated.':'🎊 刷新个人纪录！经验已更新'):(en?'Personal best: floor '+n+'. Keep climbing!':'个人最高 '+n+' 层，继续冲刺更高层');
+      else if (d.i18nTemplate === 'tower-result-wrong') next=en?'❌ Stopped at “'+(d.stem||'')+'”'+(d.timeout==='1'?' (time expired)':'')+'. Added to your review list.':'❌ 卡在「'+(d.stem||'')+'」'+(d.timeout==='1'?'（超时）':'')+'，已加入错题本';
+      else if (d.i18nTemplate === 'tower-again') next=en?'Try again ('+n+' left)':'再来一次（剩 '+n+' 次）';
+      else if (d.i18nTemplate === 'tower-ranking-score') next=en?n+'F · '+points+' points':n+'F · '+points+'分';
+      else if (d.i18nTemplate === 'tower-streak') next=en ? n+' '+(n===1?'question':'questions') : n+' 题';
+      else if (d.i18nTemplate === 'tower-question-count') next=en ? n+' '+(d.topic||'')+' '+(n===1?'question':'questions')+' · Timed answers' : '共 '+n+' 道'+(d.topic||'')+'题 · 限时作答';
+      else if (d.i18nTemplate === 'tower-personal-best') next=en ? 'Best: floor '+points+' · Current checkpoint: floor '+used+' · Attempts left today: '+n : '我的最高纪录：'+points+' 层　·　当前卡点：'+used+' 层　·　今日剩余 '+n+' 次';
+      else if (d.i18nTemplate === 'tower-attempts') next=en ? 'Attempts left today ('+(d.topic||'')+'): '+n+' / '+max+' · '+points+' XP per new floor' : '今日「'+(d.topic||'')+'」剩余挑战：'+n+' / '+max+' 次　·　每层 '+points+' 经验（刷新更高层才计）';
+      else if (d.i18nTemplate === 'competency-unassigned') next=en ? 'Your instructor has not assigned competencies for your position ('+(d.role||'')+') yet. Please check back later.' : '导师还没有为你的岗位（'+(d.role||'')+'）配置能力模型，回头再来看看～';
       else if (d.i18nTemplate === 'question-meta') {
         const types=en ? {single:'Single choice',multi:'Multiple choice',judge:'True / false',essay:'Written answer'} : {single:'单选',multi:'多选',judge:'判断',essay:'问答'};
         next=en ? '['+(types[d.type] || d.type)+' · '+points+' points]' : '['+(types[d.type] || d.type)+' · '+points+'分]';
