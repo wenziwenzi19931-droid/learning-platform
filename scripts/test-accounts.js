@@ -42,7 +42,24 @@ async function request(route,opt){return fetch(base+route,opt)}
   async function save(coll,id,obj){const r=await request('/api/'+coll+'/'+id,{method:'PUT',headers,body:JSON.stringify(obj)});assert.equal(r.status,200,await r.text());}
   await save('materials','m1',{title:'Example lesson',board:'通用',type:'文件',content:'A synthetic lesson',published:true});
   await save('quizzes','q1',{title:'Example quiz',board:'通用',examOnly:true,maxAttempts:5,questions:[{id:'question-1',type:'single',stem:'2 + 2?',options:['4','5'],answer:0,points:100}]});
+  const publicationFixture={title:'Publication fixture',published:false,assignedTo:['s1'],stages:[{title:'Stage',materialIds:['m1']}]};
+  const createdPublication=await request('/api/tasks/t-publish',{method:'PUT',headers,body:JSON.stringify(publicationFixture)});
+  assert.equal(createdPublication.status,200);const savedPublication=await createdPublication.json();
+  const publishResponse=await request('/api/tasks/t-publish',{method:'PUT',headers,body:JSON.stringify({...savedPublication,published:true})});
+  assert.equal(publishResponse.status,200);assert.equal((await publishResponse.json()).published,true);
+  const unpublishResponse=await request('/api/tasks/t-publish',{method:'PUT',headers,body:JSON.stringify({...savedPublication,published:false})});
+  assert.equal(unpublishResponse.status,200);assert.equal((await unpublishResponse.json()).published,false);
   await save('maps','t1',{title:'Example learning project',published:true,assignedTo:['s1'],stages:[{title:'First stage',materialIds:['m1'],quizIds:['q1','q2','q3','q4']}]});
+  await save('taskReports','report-fixture',{taskId:'t1',title:'Existing project report'});
+  const rejectedProjectUpdate=await request('/api/tasks/t1',{method:'PUT',headers,body:JSON.stringify({title:'Invalid project update',published:true,assignedTo:['s1'],stages:[]})});
+  assert.equal(rejectedProjectUpdate.status,400);
+  const afterRejectedUpdate=await (await request('/api/bootstrap',{headers})).json();
+  assert.ok(afterRejectedUpdate.taskReports.some(r=>r.id==='report-fixture'),'a rejected project update removed its existing report');
+  assert.equal(afterRejectedUpdate.maps.find(m=>m.id==='t1').title,'Example learning project');
+  const lockedUpdate=await request('/api/tasks/t1',{method:'PUT',headers,body:JSON.stringify({...afterRejectedUpdate.maps.find(m=>m.id==='t1'),title:'Changed locked project'})});
+  assert.equal(lockedUpdate.status,409);
+  const afterLockedUpdate=await (await request('/api/bootstrap',{headers})).json();
+  assert.ok(afterLockedUpdate.taskReports.some(r=>r.id==='report-fixture'),'a locked project update removed its existing report');
   async function signIn(account){const r=await request('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({account,pwd:'temporary-learner-password'})});assert.equal(r.status,200);return (await r.json()).token;}
   const studentToken=await signIn('learner-one'),otherToken=await signIn('learner-two');
   async function getAs(route,t){const r=await request(route,{headers:{authorization:'Bearer '+t}});assert.equal(r.status,200);return r.json();}

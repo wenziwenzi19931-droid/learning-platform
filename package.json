@@ -11,7 +11,8 @@
     "start": "node server.js",
     "test": "node scripts/test-accounts.js",
     "test:browser": "node scripts/test-browser.js",
-    "test:exam-security": "node scripts/test-exam-security.js"
+    "test:exam-security": "node scripts/test-exam-security.js",
+    "test:smoke": "node scripts/smoke-test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

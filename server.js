@@ -1788,7 +1788,6 @@ app.put('/api/:coll/:id', auth, staff, (req, res) => {
     } else {
       obj.createdBy = obj.createdBy || req.user.id;
     }
-    db.taskReports = (db.taskReports || []).filter(r => r.taskId !== id);
   }
   if (coll === 'learningMaps') {
     ensureLearningMapRecord(obj);
@@ -1818,6 +1817,7 @@ app.put('/api/:coll/:id', auth, staff, (req, res) => {
   }
   const lockErr = protectPublishedRecord(db, coll, exRow, obj, req.user);
   if (lockErr) return res.status(409).json({ error: lockErr });
+  if (coll === 'maps') db.taskReports = (db.taskReports || []).filter(r => r.taskId !== id);
   if (i >= 0) arr[i] = Object.assign({}, arr[i], obj); else { if (!obj.createdAt) obj.createdAt = new Date().toISOString(); arr.unshift(obj); }
   store.persist();
   const saved = arr.find(x => x.id === id);

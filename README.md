@@ -25,7 +25,7 @@ Screenshots use synthetic people, courses, and data from an isolated demonstrati
 - **成长与管理：**展示经验、徽章、能力模型和管理看板，并支持不同角色。
 - **可选集成：**AI 问答和资料生成、钉钉登录等功能需要自行配置，详见下方限制。
 
-**语言支持：**登录页、侧边导航、新学员引导与反馈、学员首页统计、学习项目列表与阶段进度、学习地图、资料库、笔记收藏、错题复习、学员管理、成绩页、AI 助手的部分控件及多个常用表单已支持部分中文和英文切换；考试页的题号、题型与答题状态也可切换。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
+**语言支持：**登录页、侧边导航、学员首页与项目、资料库、笔记、错题、部分考试页面，以及管理端的数据看板、考核筛选、学习项目和题库等页面提供部分中文和英文切换。切换语言不会翻译用户填写的名称或内容。仍有未翻译的动态文案、集成页面和服务端提示，不能视作完整英文版。
 
 ### 本地试运行
 
@@ -50,6 +50,8 @@ npm start
 ```
 
 浏览器访问 `http://127.0.0.1:3001`，使用设置的管理员账号登录。默认只监听本机；如确需局域网访问，可自行配置 `HOST` 并设置适当的访问控制。初始化只在数据库为空时执行；后续更改环境变量不会修改已有管理员。配置文件、数据库、密钥、上传文件和备份都不应提交到代码仓库。
+
+启动后可在另一个终端运行 `npm run test:smoke`，检查首页与健康接口是否可访问。如更改了监听端口，可先设置环境变量 `SMOKE_BASE_URL`，例如 `http://127.0.0.1:3002`。
 
 管理员可手动创建用户并设置至少 12 位的密码。表格批量导入暂时只能更新已有用户，新账号的安全批量开通功能尚未完成。AI 和钉钉登录需要单独配置，尚未完成全面验证；Moka 同步脚本尚未纳入当前候选版。钉钉集成启用后，钉钉客户端中的自动登录会从官方 CDN 加载 SDK。新建试卷时可选择练习卷或正式考试卷，创建后类型不可更改。正式考试卷仅对已分配学员提供题目，答案不随启动数据下发；考试由服务端计分，留空时默认只允许 1 次。请不要将已公开的练习题复用于正式考试。当前计时与多进程部署仍需进一步完善，不适用于高风险考核。
 
@@ -81,7 +83,7 @@ A self-hosted learning platform for team training. It includes learning material
 - **Growth and administration:** show experience, badges, competency models and dashboards for different roles.
 - **Optional integrations:** AI questions and content generation, DingTalk sign-in and related services require separate configuration; see the limitations below.
 
-**Language coverage:** the login page, side navigation, learner onboarding and feedback, home statistics, project lists and stage progress, learning maps, materials, notes and favorites, incorrect-answer review, learner management, achievements, some AI assistant controls, and common forms offer partial Chinese and English switching. Assessment question numbers, types, and statuses can also be switched. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
+**Language coverage:** the login page, navigation, learner home and projects, materials, notes, incorrect-answer review, parts of assessments, and administrative pages including the dashboard, assessment filters, projects, and question banks offer partial Chinese and English switching. Names and content entered by users are preserved. Untranslated dynamic text, integration pages, and server messages remain; the English interface is not complete.
 
 ### Local trial
 
@@ -106,6 +108,8 @@ npm start
 ```
 
 Open `http://127.0.0.1:3001` and sign in using the account you configured. The server listens on localhost by default; configure `HOST` and appropriate access controls if network access is required. Initialization runs only when the database is empty; changing the variables later does not update an existing account. Never commit configuration, databases, secrets, uploads, or backups.
+
+After startup, run `npm run test:smoke` in another terminal to check the home page and health endpoint. If you changed the listening port, set `SMOKE_BASE_URL` first, for example to `http://127.0.0.1:3002`.
 
 Administrators can create users manually with passwords of at least 12 characters. Spreadsheet import currently updates existing users only; secure bulk activation of new accounts is not yet implemented. AI and DingTalk login require additional configuration and have not been comprehensively verified. Moka synchronization scripts are not included in this preparation copy. When DingTalk integration is enabled, automatic login in DingTalk loads the SDK from its official CDN. New quizzes can be created for practice or formal exams; their type cannot be changed later. Formal exam questions are available only to assigned learners without answer keys. Scores are calculated on the server, and the default attempt limit is one. Do not reuse previously exposed practice questions in an exam. Timing and multi-process behavior still need work; do not use this for high-stakes assessment.
 

@@ -5,6 +5,55 @@
     en: { welcome: 'Welcome to Learning Platform', subtitle: 'Start your learning journey', accountLogin: 'Account sign in', accountPlaceholder: 'Enter your account', password: 'Password', remember: 'Remember me', forgot: 'Forgot password?', signIn: 'Sign in', otherLogin: 'Other sign-in options', brand: 'Learning Platform', logout: 'Sign out' }
   };
   const phrases = {
+    '项目分析':'Project analysis', '地图分析':'Learning map analysis', '没有匹配的能力项':'No matching competencies',
+    '已下架':'Unpublished', '已发布，已同步到学员端':'Published and available to learners', '已下架，学员端不再显示':'Unpublished and no longer visible to learners',
+    "布置学习项目":"Assign learning projects",
+    "按阶段编排资料库和试题库，选择学员或导入名单，发布后同步到学员端。":"Organize materials and assessments into stages, assign learners or import a list, then publish to learners.",
+    "+ 新建学习项目":"+ Create learning project",
+    "当前筛选下没有学习项目":"No learning projects match these filters",
+    "搜索项目 / 学员":"Search projects or learners",
+    "已发布":"Published",
+    "草稿":"Draft",
+    "像管理课程一样管理能力模型：新增一个个能力项卡片（含要素详述与 Level 1-5）。给谁用请到「匹配能力模型」板块按部门 / 岗位分配。":"Create competency cards with descriptions and levels 1–5. Assign them by department or position under Assign competencies.",
+    "还没有能力项，点右上角「+ 新增能力模型」开始创建":"No competencies yet. Select Add competency to get started.",
+    "搜索能力名称 / 板块 / 详述":"Search competency names, categories, or descriptions",
+    "为不同部门 / 岗位匹配能力模型：选择 Moka 组织范围，再勾选适用的能力项。学员会在「能力模型」里看到匹配给自己的能力。":"Select a Moka organization scope and the competencies for each department or position. Learners can see their assigned competencies.",
+    "维护「中心 → 部门 → 岗位」三级架构。新增/改名后会自动同步到 学员管理、学习地图、能力模型、数据看板、资料板块 等所有用到的地方。":"Manage the division, department, and position hierarchy. Changes are reflected in learner management, maps, competencies, dashboards, and materials.",
+    "➕ 新增中心":"➕ Add division",
+    "➕ 部门":"➕ Department",
+    "➕ 岗位":"➕ Position",
+    "还没有岗位":"No positions yet",
+    "如：中心":"For example: Division",
+    "如：部门 / 渠道":"For example: Department or channel",
+    "如：岗位 / 组别":"For example: Position or team",
+    "配置经验积分体系：勋章库（图标 / 达成条件 / 绑定积分）与等级阈值。每份学习资料、每份试卷的「完成可获积分」在各自的编辑里设置，会自动汇总到学员的经验值与排行榜。":"Configure badges, their criteria and experience points, and level thresholds. Experience for materials and assessments is set in each item and contributes to learner progress and leaderboards.",
+    "如：进阶达人":"For example: Advanced learner",
+    "🌟 成长首页轮播图（学习平台标杆）":"🌟 Learner home carousel (featured stories)",
+    "显示在学员「成长首页」最上方的轮播图。每个标杆可设：封面图、标题、文字故事、多张故事配图（学员点击轮播图后可左右滑动查看），也可关联外部链接。":"Featured stories appear at the top of the learner home page. Each can have a cover, title, story, multiple images, and an external link.",
+    "平均完成度":"Average progress",
+    "人均学到哪了":"Average learner progress",
+    "完成率":"Completion rate",
+    "完成全部内容":"Completed all content",
+    "考试通过率":"Assessment pass rate",
+    "作业提交率":"Assignment submission rate",
+    "需关注":"Needs attention",
+    "进度低于 60%":"Progress below 60%",
+    "突出":"High performers",
+    "高完成 + 高分":"High progress and scores",
+    "待批作业":"Assignments awaiting review",
+    "需要管理员处理":"Administrator action needed",
+    "作业均分":"Average assignment score",
+    "已批阅作业均分":"Average of reviewed assignments",
+    "已提交作业":"Submitted assignments",
+    "保留提交版本":"Submission versions retained",
+    "考试均分":"Average assessment score",
+    "作业":"Assignments",
+    "能力点亮":"Competencies achieved",
+    "状态":"Status",
+    "完成度":"Progress",
+    "学员明细":"Learner details",
+    "学员对比":"Learner comparison",
+    "当前范围没有试卷":"No assessments in this scope",
     '返回试卷列表':'Back to assessments', '下载当前成绩':'Download results', '查看统计':'View statistics',
     '全部中心':'All divisions', '全部地图':'All learning maps', '全部项目':'All projects', '全部学员':'All learners',
     '学习地图':'Learning maps', '待批阅':'Pending review', '已批阅':'Reviewed', '已通过':'Passed', '未通过':'Not passed', '未参加':'Not attempted',
@@ -216,6 +265,21 @@
       } else if (d.i18nTemplate === 'quiz-summary') {
         next=en ? n+' questions · '+points+' points · '+(d.exam==='1' ? 'Time limit: '+minutes+' minutes; leaving the page is recorded'+(max>0?' · Attempt '+used+' of '+max:'') : 'Submit your answers when finished') : '共 '+n+' 题 · 满分 '+points+' 分 · '+(d.exam==='1' ? '限时 '+minutes+' 分钟，切出页面会记录'+(max>0?' · 本场限考 '+max+' 次，这是第 '+used+' 次':'') : '答完点底部「提交批阅」');
       } else if (d.i18nTemplate === 'remaining-attempts') next=en ? 'Time remaining'+(max>0?' · '+(max-used)+' attempts left':'') : '考试倒计时'+(max>0?' · 剩余 '+(max-used)+' 次':'');
+      else if (d.i18nTemplate === 'culture-topic') next=(d.icon || '')+' '+(d.topic || '')+(en ? ' question bank' : '题库');
+      else if (d.i18nTemplate === 'culture-add') next=en ? '+ Add question: '+(d.topic || '') : '+ 新增'+(d.topic || '')+'题';
+      else if (d.i18nTemplate === 'culture-count') next=en ? (d.topic || '')+' question bank · '+n+' '+(n===1?'question':'questions') : '「'+(d.topic || '')+'」题库 · 共 '+n+' 题';
+      else if (d.i18nTemplate === 'culture-empty') next=en ? 'No questions in '+(d.topic || '')+'. Add one or import a spreadsheet.' : '「'+(d.topic || '')+'」题库还没有题目，点击右上角「新增'+(d.topic || '')+'题」，或上传表格批量导入。';
+      else if (d.i18nTemplate === 'dashboard-scope') {
+        const type=d.type==='lmap' ? (en?'Learning map':'学习地图') : (en?'Learning project':'学习项目');
+        const center=d.center==='all' ? (en?'All divisions':'全部中心') : d.center;
+        const obj=d.object || (en?'All':'全部');
+        next=en ? 'Choose a type, division, project or map, and learners to track learning, assignments, and assessments. Current scope: '+type+' · '+center+' · '+obj : '选 类型 → 中心 → 具体对象 → 学员，追踪到具体项目/地图/学员的学习、作业、考试。当前：'+type+' · '+center+' · '+obj;
+      }
+      else if (d.i18nTemplate === 'dashboard-students') next=en ? '👥 '+(n?n+' learners (comparison)':'Learner analysis') : '👥 '+(n?n+' 名学员（对比）':'学员分析');
+      else if (d.i18nTemplate === 'feedback-summary') { const unread=Number(d.unread)||0; next=en ? 'Learner feedback (primary administrators only): '+n+' total'+(unread?', '+unread+' unread':'')+'. Select an item to view the submitter.' : '学员提交的反馈（仅一级管理员可见）。共 '+n+' 条'+(unread?'，'+unread+' 条未读':'')+'。点任意一条可查看提交人详情。'; }
+      else if (d.i18nTemplate === 'dashboard-participants') next=en ? n+' '+(n===1?'participant':'participants') : '参与 '+n+' 人';
+      else if (d.i18nTemplate === 'dashboard-pending') next=en ? n+' awaiting review' : '待批阅 '+n+' 份';
+      else if (d.i18nTemplate === 'dashboard-distribution') next=en ? 'Status distribution ('+n+')' : '状态分布（'+n+' 人）';
       else if (d.i18nTemplate === 'assessment-pass-score') next=en ? 'Passing score: '+n+'%' : '通过线 '+n+'%';
       else if (d.i18nTemplate === 'pass-line') next=en ? 'Passing score: '+points : '通过线 '+points+' 分';
       else if (d.i18nTemplate === 'grading-source') {
